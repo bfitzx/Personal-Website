@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>Training · Brian Fitzsimons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+  :root {
+    --bg: #000000;
+    --card: #0a0a0a;
+    --hair: #232326;
+    --hair2: #3a3a3f;
+    --ink: #ffffff;
+    --dim: rgba(255, 255, 255, 0.58);
+    --acc: #FF5A1F;
+    --acc-rgb: 255, 90, 31;
+    --font: "Inter", "Arial Narrow", Arial, Verdana, sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); color-scheme: dark; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    padding:
+      20px
+      max(16px, env(safe-area-inset-right))
+      calc(140px + env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+  }
+  body.sheet-open { overflow: hidden; }
+  button, input { font-family: inherit; color: inherit; }
+  button { touch-action: manipulation; }
+  button:focus { outline: none; }
+  button:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .cap {
+    font-size: 12px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--dim);
+    font-weight: 600;
+  }
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    line-height: 1.15;
+  }
+  .meta { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .meta-note { font-size: 12px; color: var(--dim); line-height: 1.3; }
+  .reset {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--hair2);
+    background: transparent;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .reset.armed { border-color: var(--acc); color: var(--acc); }
+  .cols { display: flex; flex-direction: column; gap: 16px; }
+  .col { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  @media (min-width: 800px) {
+    .cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--hair);
+    border-radius: 20px;
+    padding: 16px;
+  }
+  .num {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+  .num.sm { font-size: 32px; }
+  .num.md { font-size: 28px; }
+  .num.tight { font-size: 24px; padding-top: 10px; }
+  .unit { font-size: 18px; font-weight: 800; }
+  .mins-unit { font-size: 14px; color: var(--dim); font-weight: 800; }
+  .dim { color: var(--dim); }
+  .acc { color: var(--acc); }
+  .stat-row { display: flex; gap: 12px; margin-top: 14px; }
+  .stat-row > div { flex: 1; min-width: 0; }
+  .stat-label { color: var(--dim); font-size: 13px; margin-top: 4px; }
+  .week { display: flex; gap: 2px; margin-top: 20px; }
+  .day {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 84px;
+    background: transparent;
+    border: none;
+    border-radius: 14px;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 8px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .day.on { background: #161618; }
+  .day-letter { font-size: 12px; color: var(--dim); font-weight: 600; }
+  .day-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    border: 1.5px solid var(--hair2);
+  }
+  .day-mark.done { background: var(--acc); color: #000; border: none; }
+  .day-mark.today { border-color: var(--ink); }
+  .day-short {
+    font-size: 12px;
+    color: var(--dim);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .day.on .day-short { color: var(--ink); }
+  .week-note {
+    border-top: 1px solid var(--hair);
+    margin-top: 8px;
+    padding-top: 12px;
+    font-size: 14px;
+  }
+  .map-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .map-note { font-size: 12px; color: var(--dim); text-align: right; }
+  .seg {
+    display: flex;
+    background: var(--bg);
+    border: 1px solid var(--hair2);
+    border-radius: 14px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg button {
+    flex: 1;
+    min-height: 44px;
+    border: none;
+    border-radius: 11px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    background: transparent;
+    color: var(--ink);
+  }
+  .seg button.on { background: var(--ink); color: #000; }
+  .gap-10 { height: 10px; }
+  .body-svg { display: block; margin: 14px auto 6px; width: auto; max-width: 100%; height: auto; }
+  .body-svg.single { max-height: 560px; }
+  .body-svg.both { max-height: 400px; }
+  .path-hit { cursor: pointer; }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--dim);
+    justify-content: center;
+  }
+  .legend-bar {
+    width: 120px;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(var(--acc-rgb), 0.06), var(--acc));
+    flex: none;
+  }
+  .hint { text-align: center; font-size: 12px; color: var(--dim); margin-top: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid var(--hair2);
+    background: transparent;
+    color: var(--ink);
+  }
+  .chip.on { background: var(--ink); color: #000; border-color: var(--ink); }
+  .chip.on-acc {
+    background: rgba(var(--acc-rgb), 0.16);
+    border-color: var(--acc);
+    color: var(--ink);
+  }
+  .chip:disabled { cursor: default; }
+  .muscle {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--hair);
+    background: transparent;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .muscle.on { border-color: var(--acc); }
+  .muscle .pct { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; color: var(--dim); }
+  .muscle .pct.tired { color: var(--acc); }
+  .fresh-line { border-top: 1px solid var(--hair); margin-top: 16px; padding-top: 12px; font-size: 14px; }
+  .goal + .goal { border-top: 1px solid var(--hair); margin-top: 18px; padding-top: 18px; }
+  .goal-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 12px; flex-wrap: wrap; }
+  .goal-name { font-weight: 700; font-size: 16px; }
+  .goal-target { color: var(--dim); font-size: 13px; text-align: right; }
+  .goal-now { display: flex; align-items: baseline; gap: 8px; margin: 8px 0; }
+  .bar { height: 6px; border-radius: 3px; background: var(--hair2); }
+  .bar > span { display: block; height: 6px; border-radius: 3px; background: var(--acc); }
+  .stages { display: flex; gap: 6px; margin: 12px 0 8px; }
+  .stage { flex: 1; min-width: 0; }
+  .stage-bar { height: 6px; border-radius: 3px; background: var(--hair2); }
+  .stage-bar.done { background: var(--acc); opacity: 0.45; }
+  .stage-bar.now { background: var(--acc); opacity: 1; }
+  .stage-name { font-size: 12px; margin-top: 6px; color: var(--dim); }
+  .stage-name.now { color: var(--ink); font-weight: 700; }
+  .core-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+  .core-cell {
+    flex: 1 1 88px;
+    min-width: 0;
+    border: 1px solid var(--hair2);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+  .core-n {
+    font-size: 26px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    line-height: 1;
+  }
+  .feed-kicker { margin: 4px 4px 0; }
+  .feed { display: flex; flex-direction: column; gap: 12px; }
+  .sess-top { display: flex; gap: 12px; align-items: center; }
+  .glyph {
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    border: 1px solid var(--hair2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: var(--acc);
+    flex: 0 0 44px;
+  }
+  .sess-copy { flex: 1; min-width: 0; }
+  .sess-title { font-weight: 700; font-size: 17px; }
+  .example-tag {
+    margin-left: auto;
+    flex: none;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--dim);
+    border: 1px solid var(--hair2);
+    border-radius: 999px;
+    min-height: 28px;
+    padding: 6px 8px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .wide-btn { width: 100%; margin-top: 12px; }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.55);
+  }
+  .sheet {
+    width: 100%;
+    max-width: 560px;
+    max-height: min(580px, 88vh);
+    max-height: min(580px, 88dvh);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    background: var(--card);
+    border-top: 1px solid var(--hair2);
+    border-left: 1px solid var(--hair2);
+    border-right: 1px solid var(--hair2);
+    border-radius: 24px 24px 0 0;
+    padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.9);
+    color: var(--ink);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet { animation: sheet-in 180ms ease-out; }
+  }
+  @keyframes sheet-in {
+    from { transform: translateY(16px); }
+    to { transform: translateY(0); }
+  }
+  .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--hair2); margin: 0 auto 12px; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .sheet-title { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.1; }
+  .close {
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    border: 1px solid var(--hair2);
+    background: none;
+    color: var(--ink);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    flex: none;
+  }
+  .recent-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--hair);
+    font-size: 14px;
+  }
+  .recent-day { color: var(--dim); flex: 0 0 44px; }
+  .steppers { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .step { flex: 1 1 100px; min-width: 0; }
+  .step-box {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--hair2);
+    border-radius: 14px;
+  }
+  .step-box button {
+    width: 44px;
+    min-height: 48px;
+    background: none;
+    border: none;
+    color: var(--ink);
+    font-size: 22px;
+    cursor: pointer;
+  }
+  .step-val {
+    flex: 1;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+  .save {
+    width: 100%;
+    min-height: 56px;
+    margin-top: 14px;
+    border-radius: 28px;
+    border: none;
+    cursor: pointer;
+    font-size: 17px;
+    font-weight: 800;
+    background: var(--acc);
+    color: #000;
+  }
+  .save:disabled { background: var(--hair2); cursor: default; }
+  .fine { font-size: 12px; color: var(--dim); margin-top: 8px; text-align: center; }
+  .fab-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .fab-inner { width: 100%; max-width: 560px; pointer-events: auto; }
+  .toast {
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--hair2);
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+  .fab {
+    width: 100%;
+    min-height: 58px;
+    border-radius: 29px;
+    border: none;
+    cursor: pointer;
+    font-size: 17px;
+    font-weight: 800;
+    background: var(--acc);
+    color: #000;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8);
+  }
+  .block-cap { margin: 16px 0 8px; }
+  .mt-12 { margin-top: 12px; }
+  .mb-14 { margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<noscript>Training needs JavaScript to show the body map and save logs on this device.</noscript>
+<script>
+(function () {
+  "use strict";
+
+  var TODAY = 28;
+  var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  var STORAGE_KEY = "bfitz-training-log-v1";
+  var BG = "#000000";
+  var INK = "#ffffff";
+  var ACC = "#FF5A1F";
+
+  function dayName(d) { return DAYS[(d - 23 + 7) % 7]; }
+  function dayLabel(d) { return dayName(d) + " " + d + " Nov"; }
+  function half(n) { return String(Math.round(n * 2) / 2); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  var GROUP_NAME = { upper: "Upper", core: "Core", lower: "Lower" };
+  var MUSCLES = [
+    { id: "chest", name: "Chest", group: "upper", target: 8, focus: "Incline or bench press, 2 work sets.", examples: ["Incline press", "Bench press", "Push-ups"] },
+    { id: "fdelt", name: "Front delts", group: "upper", target: 8, focus: "Overhead press: several clean sets just under 40 kg, then 1–1.25 kg jumps.", examples: ["Overhead press", "Landmine press", "Incline press"] },
+    { id: "sdelt", name: "Side and rear delts", group: "upper", target: 8, focus: "Rear-delt work like face pulls supports the press.", examples: ["Overhead press", "Face pull", "Lateral raise"] },
+    { id: "traps", name: "Traps", group: "upper", target: 6, examples: ["Suitcase carry", "Face pull", "Farmer carry"] },
+    { id: "lats", name: "Lats", group: "upper", target: 10, focus: "Pull-up progression: dead hangs, scapular pulls, slow negatives, rows or pulldown.", examples: ["Dead hang", "Scapular pull", "Pull-up negative", "Lat pulldown"] },
+    { id: "upback", name: "Upper back", group: "upper", target: 8, focus: "Scapular pulls and rows build the base for pull-ups.", examples: ["Seated row", "Scapular pull", "Face pull"] },
+    { id: "biceps", name: "Biceps", group: "upper", target: 6, examples: ["Pull-up negative", "Seated row", "Biceps curl"] },
+    { id: "triceps", name: "Triceps", group: "upper", target: 6, examples: ["Overhead press", "Push-ups", "Triceps pushdown"] },
+    { id: "forearms", name: "Forearms", group: "upper", target: 6, examples: ["Dead hang", "Suitcase carry", "HYROX carries"] },
+    { id: "abs", name: "Abs", group: "core", target: 12, focus: "Plank, bicycle crunch, mountain climbers, hanging knee raises.", examples: ["Plank", "Bicycle crunch", "Mountain climbers", "Hanging knee raise", "Dead bug"] },
+    { id: "obliques", name: "Obliques", group: "core", target: 10, focus: "Side plank, bicycle crunch and heavy carries.", examples: ["Side plank", "Suitcase carry", "Bicycle crunch", "Pallof press"] },
+    { id: "lowback", name: "Lower back", group: "core", target: 6, focus: "Steady carries and bird dog keep the trunk solid.", examples: ["Bird dog", "Romanian deadlift", "Suitcase carry"] },
+    { id: "glutes", name: "Glutes", group: "lower", target: 10, examples: ["Squat", "Hip thrust", "Split squat", "Romanian deadlift"] },
+    { id: "hipflex", name: "Hip flexors", group: "lower", target: 4, examples: ["Hanging knee raise", "Mountain climbers", "Lying leg raise"] },
+    { id: "quads", name: "Quads", group: "lower", target: 10, examples: ["Squat", "Split squat", "HYROX lunges and sled push"] },
+    { id: "hams", name: "Hamstrings", group: "lower", target: 8, examples: ["Romanian deadlift", "Hip thrust", "Hamstring curl"] },
+    { id: "adduct", name: "Adductors", group: "lower", target: 4, examples: ["Copenhagen plank", "Split squat", "Squat"] },
+    { id: "calves", name: "Calves", group: "lower", target: 6, examples: ["Calf raise", "Easy runs"] },
+    { id: "tibialis", name: "Tibialis", group: "lower", target: 4, examples: ["Tibialis raise", "Heel walks"] }
+  ];
+  var BY_ID = {};
+  MUSCLES.forEach(function (m) { BY_ID[m.id] = m; });
+
+  var EXERCISES = [
+    { name: "Overhead press", primary: ["fdelt", "sdelt"], secondary: ["triceps", "traps", "abs"] },
+    { name: "Incline press", primary: ["chest"], secondary: ["fdelt", "triceps"] },
+    { name: "Pull-up negative", primary: ["lats", "biceps"], secondary: ["upback", "forearms"] },
+    { name: "Seated row", primary: ["upback", "lats"], secondary: ["biceps", "sdelt"] },
+    { name: "Plank", primary: ["abs"], secondary: ["obliques", "lowback"] },
+    { name: "Side plank", primary: ["obliques"], secondary: ["abs"] },
+    { name: "Bicycle crunch", primary: ["abs", "obliques"], secondary: ["hipflex"] },
+    { name: "Mountain climbers", primary: ["abs"], secondary: ["hipflex", "fdelt", "quads"] },
+    { name: "Hanging knee raise", primary: ["abs", "hipflex"], secondary: ["forearms", "obliques"] },
+    { name: "Dead bug", primary: ["abs"], secondary: ["hipflex"] },
+    { name: "Suitcase carry", primary: ["obliques", "forearms"], secondary: ["traps", "glutes"] },
+    { name: "Squat", primary: ["quads", "glutes"], secondary: ["adduct", "lowback"] },
+    { name: "Romanian deadlift", primary: ["hams", "glutes"], secondary: ["lowback", "forearms"] },
+    { name: "Split squat", primary: ["quads", "glutes"], secondary: ["adduct"] },
+    { name: "Calf raise", primary: ["calves"], secondary: [] },
+    { name: "Tibialis raise", primary: ["tibialis"], secondary: [] },
+    { name: "HYROX class", primary: ["quads", "glutes", "abs", "forearms"], secondary: ["hams", "calves", "sdelt", "lats", "hipflex"] }
+  ];
+  var EX_BY_NAME = {};
+  EXERCISES.forEach(function (e) { EX_BY_NAME[e.name] = e; });
+
+  var INITIAL = [
+    { id: 1, date: 23, type: "upper", example: true, title: "Upper gym + swim", time: "06:00", mins: 62, entries: [
+      { ex: "Overhead press", sets: 4, reps: 5, kg: 37.5 }, { ex: "Incline press", sets: 3 }, { ex: "Pull-up negative", sets: 3 },
+      { ex: "Seated row", sets: 3 }, { ex: "Dead bug", sets: 2 }, { ex: "Side plank", sets: 2 }, { ex: "Suitcase carry", sets: 2 }
+    ] },
+    { id: 2, date: 24, type: "core", example: true, title: "Easy run + harder core", time: "06:30", mins: 48, entries: [
+      { ex: "Plank", sets: 2 }, { ex: "Bicycle crunch", sets: 3 }, { ex: "Mountain climbers", sets: 2 }, { ex: "Hanging knee raise", sets: 3 }
+    ] },
+    { id: 3, date: 25, type: "core", example: true, title: "Easy run + 8-min core", time: "06:30", mins: 40, entries: [
+      { ex: "Dead bug", sets: 2 }, { ex: "Side plank", sets: 2 }, { ex: "Suitcase carry", sets: 2 }
+    ] },
+    { id: 4, date: 26, type: "lower", example: true, title: "Lower gym + swim", time: "06:00", mins: 70, entries: [
+      { ex: "Squat", sets: 4 }, { ex: "Romanian deadlift", sets: 3 }, { ex: "Split squat", sets: 3 }, { ex: "Calf raise", sets: 3 },
+      { ex: "Tibialis raise", sets: 2 }, { ex: "Dead bug", sets: 2 }, { ex: "Side plank", sets: 2 }
+    ] },
+    { id: 5, date: 27, type: "hyrox", example: true, title: "HYROX class", time: "07:00", mins: 60, entries: [
+      { ex: "HYROX class", sets: 3 }
+    ] }
+  ];
+
+  var WEEK = [
+    { d: 23, short: "Upper", plan: "Upper gym + swim, 8-min core" },
+    { d: 24, short: "Run", plan: "Easy run + harder 12-min core" },
+    { d: 25, short: "Run", plan: "Easy run + 8-min core + stretches" },
+    { d: 26, short: "Lower", plan: "Lower gym + swim, 8-min core" },
+    { d: 27, short: "HYROX", plan: "HYROX 07:00, counts as core" },
+    { d: 28, short: "Core", plan: "Harder 12-min core, optional easy bike" },
+    { d: 29, short: "Rest", plan: "Rest day + 8-min core" }
+  ];
+
+  var TYPES = [
+    { id: "upper", label: "Upper", glyph: "U", preset: ["fdelt", "chest", "lats"], pool: "upper" },
+    { id: "lower", label: "Lower", glyph: "L", preset: ["quads", "glutes", "hams"], pool: "lower" },
+    { id: "core", label: "Core", glyph: "C", preset: ["abs", "obliques"], pool: "core" },
+    { id: "hyrox", label: "HYROX", glyph: "H", preset: ["quads", "glutes", "abs", "forearms"], pool: "all" },
+    { id: "other", label: "Other", glyph: "O", preset: [], pool: "all" }
+  ];
+  var TYPE_BY_ID = {};
+  TYPES.forEach(function (t) { TYPE_BY_ID[t.id] = t; });
+
+  var HEAD = "M100 10 C102.8 10 106.2 9.7 108.5 11 C110.8 12.3 112.3 15.2 113.5 18 C114.7 20.8 115.2 24.8 115.5 28 C115.8 31.2 115.6 34 115 37 C114.4 40 113.2 43.5 112 46 C110.8 48.5 109.5 50.2 107.5 52 C105.5 53.8 102.5 57 100 57 M115.5 27 C116.7 27.3 118.3 26.8 119 28 C119.7 29.2 119.8 32.2 119.5 34 C119.2 35.8 118.2 38.2 117.5 39 C116.8 39.8 115.8 38.7 115 38.5";
+  var BODY = "M107 52 C107.2 54.7 107.2 57.3 107.5 60 C107.8 62.7 107.1 66 108.5 68 C109.9 70 112.4 70.7 116 72 C119.6 73.3 125.3 75 130 76 C134.7 77 140.2 77.2 144 78 C147.8 78.8 150.6 79.2 153 81 C155.4 82.8 157.3 85.7 158.5 89 C159.7 92.3 160.1 96.8 160.3 101 C160.5 105.2 159.8 109.8 159.6 114 C159.4 118.2 158.9 121.7 159 126 C159.1 130.3 159.6 135.7 160 140 C160.4 144.3 160.8 148.2 161.5 152 C162.2 155.8 163.1 159.2 164 163 C164.9 166.8 166.1 170.5 167 175 C167.9 179.5 168.8 185.2 169.5 190 C170.2 194.8 170.4 199.8 171 204 C171.6 208.2 172.2 211.3 173 215 C173.8 218.7 175.1 222.5 175.5 226 C175.9 229.5 176.1 233.7 175.5 236 C174.9 238.3 173.2 240.3 172 240 C170.8 239.7 169.4 237 168.5 234 C167.6 231 167.2 226.3 166.5 222 C165.8 217.7 165.2 212.7 164.5 208 C163.8 203.3 163.1 199 162 194 C160.9 189 159.4 183.2 158 178 C156.6 172.8 154.8 167.5 153.5 163 C152.2 158.5 151.2 155.2 150.5 151 C149.8 146.8 149.4 142.5 149 138 C148.6 133.5 148.4 128.5 148 124 C147.6 119.5 147 115.3 146.5 111 M146.5 111 C145.2 114.7 143.8 118.5 142.5 122 C141.2 125.5 140.1 128 139 132 C137.9 136 137.2 141.7 136 146 C134.8 150.3 132.4 154 131.5 158 C130.6 162 130.5 166 130.5 170 C130.5 174 131.1 178 131.5 182 C131.9 186 132.4 190 133 194 C133.6 198 134.6 201.3 135 206 C135.4 210.7 135.8 215.7 135.5 222 C135.2 228.3 134 237 133 244 C132 251 130.8 257.7 129.5 264 C128.2 270.3 126.6 276.8 125.5 282 C124.4 287.2 123.5 291 123 295 C122.5 299 121.9 302.2 122.5 306 C123.1 309.8 125.8 313.8 126.5 318 C127.2 322.2 127.7 326.5 127 331 C126.3 335.5 124 340.8 122.5 345 C121 349.2 118.9 352.8 118 356 C117.1 359.2 116.5 361.5 117 364 C117.5 366.5 119.8 368.8 121 371 C122.2 373.2 124.5 375.3 124.5 377 C124.5 378.7 123.1 380.2 121 381 C118.9 381.8 114.2 382.2 112 381.5 C109.8 380.8 108.8 379.6 108 377 C107.2 374.4 107.6 369.5 107.5 366 C107.4 362.5 107.7 360 107.5 356 C107.3 352 107 347 106.5 342 C106 337 104.8 331 104.5 326 C104.2 321 104.5 316.7 104.5 312 C104.5 307.3 104.3 303 104.5 298 C104.7 293 105.5 288 105.5 282 C105.5 276 105 268.7 104.5 262 C104 255.3 103.1 248.7 102.5 242 C101.9 235.3 101.4 228 101 222 C100.6 216 100.3 206 100 206";
+  var REGIONS = [
+    { id: "chest", view: "front", d: "M101.5 88 C102.9 84.4 106.6 85.2 110 84.5 C113.4 83.8 118 83.6 122 84 C126 84.4 130.5 85.5 134 87 C137.5 88.5 141.2 90.5 143 93 C144.8 95.5 144.8 99.2 145 102 C145.2 104.8 145.3 107.6 144 110 C142.7 112.4 140 114.7 137 116.5 C134 118.3 130 120.4 126 121 C122 121.6 116.7 121.2 113 120 C109.3 118.8 105.9 116.3 104 114 C102.1 111.7 101.9 110.3 101.5 106 L101.5 88Z" },
+    { id: "fdelt", view: "front", d: "M137 84 C137.2 81.2 142.8 79 145 78.5 C147.2 78 148.9 78.8 150 81 C151.1 83.2 150.9 87.8 151.5 92 C152.1 96.2 152.8 101.2 153.5 106 C154.2 110.8 156.1 119.3 155.5 121 C154.9 122.7 151.6 118.2 150 116 C148.4 113.8 147.1 111.5 146 108 C144.9 104.5 145 99 143.5 95 C142 91 136.8 86.8 137 84Z" },
+    { id: "sdelt", view: "front", d: "M149.5 79.5 C149.7 77.5 151.5 78.6 153 80 C154.5 81.4 157.3 84.5 158.5 88 C159.7 91.5 160.2 96.8 160.3 101 C160.5 105.2 160.1 109.3 159.4 113 C158.7 116.7 157.3 124.2 156.3 123 C155.3 121.8 154.2 111.2 153.5 106 C152.8 100.8 152.7 96.4 152 92 C151.3 87.6 149.3 81.5 149.5 79.5Z" },
+    { id: "traps", view: "front", d: "M108 62 C108 64 108 67 109 69 C110.5 70.8 113.5 71.3 117 72.5 C120.5 73.7 126.5 74.4 130 76 C133.5 77.6 137.8 80.5 138 82 C138.2 83.5 134.2 84.7 131 85 C127.8 85.3 122.5 85.2 119 84 C115.5 82.8 111.8 81.7 110 78 C108.2 74.3 108.2 63.5 108 62Z" },
+    { id: "biceps", view: "front", d: "M149.5 114 C150.5 112.2 153.4 112.3 155 113.5 C156.6 114.7 158.2 117.8 159 121 C159.8 124.2 159.9 129 160 133 C160.1 137 160.3 142.2 159.6 145 C158.8 147.8 156.8 149.4 155.5 150 C154.2 150.6 152.4 150.8 151.5 148.5 C150.6 146.2 150.4 140.1 150 136 C149.6 131.9 149.1 127.7 149 124 C148.9 120.3 148.5 115.8 149.5 114Z" },
+    { id: "forearms", view: "front", d: "M152.5 157 C152.7 153.9 156.2 154.7 158 155.5 C159.8 156.3 161.5 158.6 163 162 C164.5 165.4 165.9 171 167 176 C168.1 181 169.2 187.3 169.8 192 C170.4 196.7 171.6 201.8 170.8 204 C170 206.2 166.6 207.2 165 205 C163.4 202.8 162.3 196.2 161 191 C159.7 185.8 158.4 179.7 157 174 C155.6 168.3 152.3 160.1 152.5 157Z" },
+    { id: "abs", view: "front", d: "M101.2 124 C101.8 122.5 106.7 122.7 108 122.5 C109.3 122.3 115.7 121.2 116.5 122 C117.3 122.8 117.3 130.4 117.3 132 C117.3 133.6 117.6 140.2 116.8 141 C116 141.8 109.3 141.8 108 141.8 C106.7 141.8 101.8 142.5 101.2 141 C100.6 139.5 100.6 125.5 101.2 124Z M101.2 144.5 C101.8 143.2 106.7 143.9 108 143.8 C109.3 143.7 116 142.7 116.8 143.5 C117.6 144.3 117.2 151.6 117.2 153 C117.2 154.4 117.3 159.4 116.5 160 C115.7 160.6 109.3 160.5 108 160.5 C106.7 160.5 101.8 161.3 101.2 160 C100.6 158.7 100.6 145.8 101.2 144.5Z M101.2 163.5 C101.8 162.3 106.7 162.9 108 162.8 C109.3 162.7 115.7 161.9 116.4 162.5 C117.1 163.1 116.1 168.8 116 170 C115.9 171.2 115.7 176.3 115 177 C114.3 177.7 109.2 178 108 178 C106.8 178 101.8 178.7 101.2 177.5 C100.6 176.3 100.6 164.7 101.2 163.5Z M101.2 180.5 C101.8 179.1 106.8 180.5 108 180.5 C109.2 180.5 114.6 179.9 115 180.5 C115.4 181.1 113.6 186.9 113 188 C112.4 189.1 109 193.2 108 194 C107 194.8 101.8 198.1 101.2 197 C100.6 195.9 100.6 181.9 101.2 180.5Z" },
+    { id: "obliques", view: "front", d: "M119 124 C120.3 121.6 123.3 121.6 126 121.5 C128.7 121.4 132.8 121.9 135 123.5 C137.2 125.1 139 127.2 139.2 131 C139.4 134.8 137.3 141.5 136 146 C134.7 150.5 132.2 154 131.3 158 C130.4 162 130.3 166 130.3 170 C130.3 174 132.2 178.5 131.5 182 C130.8 185.5 127.9 190.3 126 191 C124.1 191.7 121.2 189.2 120 186 C118.8 182.8 118.9 177.7 118.6 172 C118.3 166.3 118.3 158 118.3 152 C118.3 146 118.3 140.7 118.4 136 C118.5 131.3 117.7 126.4 119 124Z" },
+    { id: "hipflex", view: "front", d: "M124 196 C125.8 195.5 130.2 196.2 131 198 C131.8 199.8 130.8 203.5 129 207 C127.2 210.5 123 215 120 219 C117 223 113.3 229.8 111 231 C108.7 232.2 105.7 229.3 106 226 C106.3 222.7 110.7 215.2 113 211 C115.3 206.8 118.2 203.5 120 201 C121.8 198.5 122.2 196.5 124 196Z" },
+    { id: "quads", view: "front", d: "M118 220 C119.8 220 121.6 223.3 122.5 228 C123.4 232.7 123.8 241.7 123.5 248 C123.2 254.3 121.8 260.8 120.5 266 C119.2 271.2 117.1 278.3 115.5 279 C113.9 279.7 111.8 275.2 111 270 C110.2 264.8 110.3 255 110.5 248 C110.7 241 110.8 232.7 112 228 C113.2 223.3 116.2 220 118 220Z M124 224 C125 219 128 218.7 129.5 220 C131 221.3 132.8 226.5 133 232 C133.2 237.5 131.5 246.3 130.5 253 C129.5 259.7 128.3 266.5 127 272 C125.7 277.5 123.3 286.3 122.5 286 C121.7 285.7 121.8 276 122 270 C122.2 264 123.2 257.7 123.5 250 C123.8 242.3 123 229 124 224Z M110.5 262 C111.9 264.3 114.4 275.2 114.8 280 C115.2 284.8 114.3 289.2 113 291 C111.7 292.8 108.3 293.2 107 291 C105.7 288.8 105.1 282.2 105 278 C104.9 273.8 105.6 268.7 106.5 266 C107.4 263.3 109.1 259.7 110.5 262Z" },
+    { id: "adduct", view: "front", d: "M102.5 215 C103.5 211.7 107.8 215.8 109 220 C110.2 224.2 110.1 233.7 110 240 C109.9 246.3 109.3 254.3 108.5 258 C107.7 261.7 105.9 265 105 262 C104.1 259 103.4 247.8 103 240 C102.6 232.2 101.5 218.3 102.5 215Z" },
+    { id: "calves", view: "front", d: "M122.5 317 C123.6 316.8 125.7 320.8 126.2 325 C126.7 329.2 126.5 337 125.5 342 C124.5 347 121.6 355 120.5 355 C119.4 355 118.9 346.8 118.8 342 C118.7 337.2 119.2 330.2 119.8 326 C120.4 321.8 121.4 317.2 122.5 317Z" },
+    { id: "tibialis", view: "front", d: "M111.5 308 C112.7 304.7 116.2 306.7 117.5 310 C118.8 313.3 119.4 321.3 119.5 328 C119.6 334.7 119 345.7 118 350 C117 354.3 115.1 357.3 113.8 354 C112.5 350.7 110.6 337.7 110.2 330 C109.8 322.3 110.3 311.3 111.5 308Z" },
+    { id: "traps", view: "back", d: "M101.2 58 C103 59 105.4 60.3 107.5 62 C109.6 63.7 114 68.7 117 70.5 C120 72.3 126.8 74.2 130 75.5 C133.2 76.8 140.1 78.3 141 80.5 C141.9 82.7 138.5 89.3 137 92 C135.5 94.7 132.3 98.3 130 101 C127.7 103.7 122.7 108.9 120 112 C117.3 115.1 111.9 121.6 110 124 C108.1 126.4 107.2 128.1 106 130 C104.8 131.9 102.2 135.5 101.2 138 L101.2 58Z" },
+    { id: "sdelt", view: "back", d: "M139 82 C139.6 79.7 143.7 78.3 146 78 C148.3 77.7 150.9 78.3 153 80 C155.1 81.7 157.3 84.5 158.5 88 C159.7 91.5 160.2 96.8 160.3 101 C160.5 105.2 160.1 109.3 159.4 113 C158.7 116.7 157.9 122.7 156.3 123 C154.7 123.3 151.7 118.2 150 115 C148.3 111.8 147.2 107.8 146 104 C144.8 100.2 143.7 95.7 142.5 92 C141.3 88.3 138.4 84.3 139 82Z" },
+    { id: "upback", view: "back", d: "M137 92 C139.1 90.5 141 90 142.5 92 C144 94 145.3 100.8 146 104 C146.7 107.2 147.8 108.7 146.5 111 C145.2 113.3 141.1 116.3 138 118 C134.9 119.7 131.3 120 128 121 C124.7 122 121 123.5 118 124 C115 124.5 109.7 126 110 124 C110.3 122 116.7 115.8 120 112 C123.3 108.2 127.2 104.3 130 101 C132.8 97.7 134.9 93.5 137 92Z" },
+    { id: "lats", view: "back", d: "M146.5 111 C145.9 110.5 140.5 116.7 138 118 C135.5 119.3 130.7 120.2 128 121 C125.3 121.8 119.2 121.5 118 124 C116.8 126.5 118.6 135.7 119 140 C119.4 144.3 120.3 152 121 156 C121.7 160 123.2 166.4 124 170 C124.8 173.6 126.1 181.5 127 183 C127.9 184.5 130.5 182.7 131 181 C131.5 179.3 130.4 173.1 130.5 170 C130.6 166.9 130.8 161.2 131.5 158 C132.2 154.8 135 149.5 136 146 C137 142.5 138.1 135.2 139 132 C139.9 128.8 141.5 124.8 142.5 122 C143.5 119.2 147.1 111.5 146.5 111Z" },
+    { id: "triceps", view: "back", d: "M149.5 114 C150.5 112.2 153.4 112.3 155 113.5 C156.6 114.7 158.2 117.8 159 121 C159.8 124.2 159.9 129 160 133 C160.1 137 160.3 142.2 159.6 145 C158.8 147.8 156.8 149.4 155.5 150 C154.2 150.6 152.4 150.8 151.5 148.5 C150.6 146.2 150.4 140.1 150 136 C149.6 131.9 149.1 127.7 149 124 C148.9 120.3 148.5 115.8 149.5 114Z" },
+    { id: "forearms", view: "back", d: "M152.5 157 C152.7 153.9 156.2 154.7 158 155.5 C159.8 156.3 161.5 158.6 163 162 C164.5 165.4 165.9 171 167 176 C168.1 181 169.2 187.3 169.8 192 C170.4 196.7 171.6 201.8 170.8 204 C170 206.2 166.6 207.2 165 205 C163.4 202.8 162.3 196.2 161 191 C159.7 185.8 158.4 179.7 157 174 C155.6 168.3 152.3 160.1 152.5 157Z" },
+    { id: "lowback", view: "back", d: "M101.2 138 C102.2 135.5 104.8 131.9 106 130 C107.2 128.1 108.4 124.8 110 124 C111.6 123.2 116.8 121.9 118 124 C119.2 126.1 118.6 135.7 119 140 C119.4 144.3 120.3 152 121 156 C121.7 160 123.2 166.4 124 170 C124.8 173.6 127 180.1 127 183 C127 185.9 125.5 190.1 124 192 C122.5 193.9 119 196.1 116 197 C110 198.5 104 199 101.2 199 L101.2 138Z" },
+    { id: "glutes", view: "back", d: "M101.2 200 C103.7 197.8 111.9 198 116 197 C120.1 196 123.2 194.5 126 194 C128.8 193.5 131.5 192 133 194 C134.5 196 134.6 201.3 135 206 C135.4 210.7 136.2 216.7 135.5 222 C134.8 227.3 133.9 234.2 131 238 C128.1 241.8 121.8 244.3 118 245 C114.2 245.7 110.8 243.8 108 242 C105.2 240.2 102.3 238 101.2 234 L101.2 200Z" },
+    { id: "hams", view: "back", d: "M102.5 246 C104.8 244.7 113.4 250.5 118 250 C122.6 249.5 127.5 241.7 130 243 C132.5 244.3 133.1 252.2 133 258 C132.9 263.8 131.3 272.5 129.5 278 C127.7 283.5 124.9 288.8 122 291 C119.1 293.2 114.7 293.5 112 291 C109.3 288.5 107.3 281.5 106 276 C104.7 270.5 104.6 263 104 258 C103.4 253 100.2 247.3 102.5 246Z" },
+    { id: "calves", view: "back", d: "M106 298 C107.2 295.2 110.5 301.2 113 301 C115.5 300.8 118.8 296 121 297 C123.2 298 125.5 302.5 126.5 307 C127.5 311.5 127.8 318.2 127 324 C126.2 329.8 124.3 337.8 122 342 C119.7 346.2 115.5 349.7 113 349 C110.5 348.3 108.2 343.2 107 338 C105.8 332.8 105.7 324.7 105.5 318 C105.3 311.3 104.8 300.8 106 298Z" }
+  ];
+  var DECOR_F = "M107.5 60 C106.5 63.3 105.5 66 104.5 70 C103.5 74 102.5 79.3 101.5 84 M103 86 C106.7 84.8 109.8 83 114 82.5 C118.2 82 123.7 82.1 128 83 C132.3 83.9 136 86.3 140 88 M131.5 124 C133.3 125.2 135.2 126.3 137 127.5 M130.5 130 C132.3 131.3 134.2 132.7 136 134 M129.5 136.5 C131.2 137.8 132.8 139.2 134.5 140.5 M107 170.5 C107.6 170.5 108.8 171.4 108.8 172 C108.8 172.6 107.6 173.8 107 173.8 C106.4 173.8 105.2 172.6 105.2 172 C105.2 171.4 106.4 170.5 107 170.5Z M109.5 296 C110 294.4 111.9 292.5 113.2 292.5 C114.5 292.5 116.6 294.4 117.2 296 C117.8 297.6 117.3 300.5 116.6 302 C115.9 303.5 114.3 305 113.2 305 C112.1 305 110.6 303.5 110 302 C109.4 300.5 109 297.6 109.5 296Z M159.5 160 C161 166 162.7 171.7 164 178 C165.3 184.3 166.3 191.3 167.5 198 M123.5 236 C122.8 244.7 122.4 254.7 121.5 262 C120.6 269.3 119.2 274 118 280";
+  var DECOR_B = "M101.2 58 L101.2 199 M120 112 C123.7 109.7 127.5 107.2 131 105 C134.5 102.8 137.7 101 141 99 M127 119 C130 117 133 114.8 136 113 C139 111.2 142 109.7 145 108 M150 120 C151.7 124.7 153.7 129.7 155 134 C156.3 138.3 157 142 158 146 M102.5 232 C105.7 228.7 108.4 225 112 222 C115.6 219 120.2 216 124 214 C127.8 212 131.3 211.3 135 210 M116 252 C116.5 257.3 117.8 262 117.5 268 C117.2 274 115.5 281.3 114.5 288 M113.5 302 C113.7 308.7 114.1 314.8 114 322 C113.9 329.2 113.3 337.3 113 345 M108 296 C109.7 296.7 111 298.2 113 298 C115 297.8 117.7 296 120 295";
+
+  function touches(e) {
+    if (e.muscles) return { primary: e.muscles, secondary: [] };
+    var ex = EX_BY_NAME[e.ex];
+    return ex ? { primary: ex.primary, secondary: ex.secondary } : { primary: [], secondary: [] };
+  }
+  function computeStats(list) {
+    var sets = {};
+    var last = {};
+    list.forEach(function (s) {
+      s.entries.forEach(function (e) {
+        var t = touches(e);
+        t.primary.forEach(function (id) {
+          sets[id] = (sets[id] || 0) + e.sets;
+          last[id] = Math.max(last[id] || 0, s.date);
+        });
+        t.secondary.forEach(function (id) {
+          sets[id] = (sets[id] || 0) + e.sets * 0.5;
+          last[id] = Math.max(last[id] || 0, s.date);
+        });
+      });
+    });
+    return { sets: sets, last: last };
+  }
+  function hitSets(s, id) {
+    var n = 0;
+    s.entries.forEach(function (e) {
+      var t = touches(e);
+      if (t.primary.indexOf(id) >= 0) n += e.sets;
+      else if (t.secondary.indexOf(id) >= 0) n += e.sets * 0.5;
+    });
+    return n;
+  }
+  function recoveryOf(id, list, stats) {
+    var last = stats.last[id];
+    if (!last) return 100;
+    var lastSets = 0;
+    list.forEach(function (s) { if (s.date === last) lastSets += hitSets(s, id); });
+    var need = 2 + Math.min(3, lastSets / 4);
+    return Math.min(100, Math.round(((TODAY - last) / need) * 100));
+  }
+  function lastText(d) {
+    if (!d) return "Not yet this week";
+    var diff = TODAY - d;
+    return dayName(d) + (diff === 0 ? ", today" : diff === 1 ? ", yesterday" : ", " + diff + " days ago");
+  }
+  function entryText(e) {
+    return e.ex + " · " + e.sets + (e.reps ? " × " + e.reps : " sets") + (e.kg ? " @ " + e.kg + " kg" : "");
+  }
+  function defaultFocus() {
+    var o = {};
+    MUSCLES.forEach(function (m) { o[m.id] = !!m.focus; });
+    return o;
+  }
+  function clone(v) { return JSON.parse(JSON.stringify(v)); }
+  function validSession(s) {
+    return s && typeof s.id === "number" && typeof s.date === "number" && typeof s.title === "string" && Array.isArray(s.entries);
+  }
+
+  var filter = "all";
+  var view = "front";
+  var mode = "recovery";
+  var focusOnly = false;
+  var focusFlags = defaultFocus();
+  var selected = null;
+  var sessions = clone(INITIAL);
+  var weekSel = TODAY;
+  var showAll = false;
+  var logOpen = false;
+  var logType = "core";
+  var logMuscles = ["abs", "obliques"];
+  var logDay = TODAY;
+  var logSets = 3;
+  var logReps = 0;
+  var logKg = 0;
+  var toast = "";
+  var toastTimer = 0;
+  var resetArmed = false;
+  var pendingFocus = false;
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ sessions: sessions, focusFlags: focusFlags }));
+    } catch (err) { /* private mode or quota: the page still works for this visit */ }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) { persist(); return; }
+      var data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.sessions) || !data.sessions.every(validSession)) { persist(); return; }
+      sessions = data.sessions;
+      if (data.focusFlags && typeof data.focusFlags === "object") {
+        var next = defaultFocus();
+        MUSCLES.forEach(function (m) {
+          if (typeof data.focusFlags[m.id] === "boolean") next[m.id] = data.focusFlags[m.id];
+        });
+        focusFlags = next;
+      }
+    } catch (err) {
+      sessions = clone(INITIAL);
+      focusFlags = defaultFocus();
+    }
+  }
+  function showToast(msg) {
+    toast = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast = ""; render(); }, 3500);
+  }
+  function inFilter(m) {
+    return (filter === "all" || m.group === filter) && (!focusOnly || !!focusFlags[m.id]);
+  }
+  function alphaFor(m, rec, stats) {
+    var a = 0.02;
+    if (mode === "recovery") a = 0.02 + 0.7 * ((100 - rec[m.id]) / 100);
+    else {
+      var s = stats.sets[m.id] || 0;
+      a = s > 0 ? 0.1 + 0.65 * Math.min(1, s / m.target) : 0.02;
+    }
+    if (selected === m.id) a += 0.15;
+    return Math.min(0.9, a);
+  }
+  function figure(v, off, rec, stats) {
+    var items = REGIONS.filter(function (r) { return r.view === v; });
+    var html = "";
+    for (var side = 0; side < 2; side++) {
+      var transform = side === 0
+        ? "translate(" + off + " 0)"
+        : "translate(" + (off + 200) + " 0) scale(-1 1)";
+      var paths = "";
+      items.forEach(function (r) {
+        var m = BY_ID[r.id];
+        var isSel = selected === r.id;
+        paths += '<path class="path-hit" data-action="select" data-id="' + r.id + '" d="' + r.d + '"' +
+          ' fill="rgba(255,90,31,' + alphaFor(m, rec, stats) + ')"' +
+          ' stroke="' + (isSel ? ACC : INK) + '"' +
+          ' stroke-opacity="' + (isSel ? 1 : 0.55) + '"' +
+          ' stroke-width="' + (isSel ? 1.4 : 0.6) + '"' +
+          (focusFlags[r.id] ? ' stroke-dasharray="2 1.6"' : "") +
+          ' opacity="' + (inFilter(m) ? 1 : 0.15) + '"></path>';
+      });
+      var decor = v === "front" ? DECOR_F : DECOR_B;
+      paths += '<path d="' + decor + '" stroke="' + INK + '" stroke-opacity="0.3" stroke-width="0.5" pointer-events="none"></path>';
+      paths += '<path d="' + HEAD + '" stroke="' + INK + '" stroke-width="1.2" pointer-events="none"></path>';
+      paths += '<path d="' + BODY + '" stroke="' + INK + '" stroke-width="1.2" pointer-events="none"></path>';
+      html += '<g transform="' + transform + '" fill="none" stroke-linecap="round" stroke-linejoin="round">' + paths + "</g>";
+    }
+    return html;
+  }
+  function chip(label, on, accent, action, extra) {
+    return '<button type="button" class="chip' + (on ? (accent ? " on-acc" : " on") : "") + '" data-action="' + action + '"' + (extra || "") + ">" + label + "</button>";
+  }
+  function seg(items, value) {
+    return '<div class="seg" role="group">' + items.map(function (it) {
+      return '<button type="button" data-action="' + it.action + '" data-value="' + it.v + '" class="' + (value === it.v ? "on" : "") + '" aria-pressed="' + (value === it.v ? "true" : "false") + '">' + it.label + "</button>";
+    }).join("") + "</div>";
+  }
+  function stepper(label, value, field, min, max) {
+    var shown = value === 0 ? "–" : String(value);
+    return '<div class="step"><div class="cap" style="margin-bottom:6px">' + label + '</div><div class="step-box">' +
+      '<button type="button" aria-label="Decrease ' + label + '" data-action="step" data-field="' + field + '" data-dir="-1" data-min="' + min + '" data-max="' + max + '">−</button>' +
+      '<div class="step-val' + (value === 0 ? " dim" : "") + '">' + shown + "</div>" +
+      '<button type="button" aria-label="Increase ' + label + '" data-action="step" data-field="' + field + '" data-dir="1" data-min="' + min + '" data-max="' + max + '">+</button>' +
+      "</div></div>";
+  }
+
+  function render() {
+    var y = window.scrollY;
+    var prevSheet = document.querySelector(".sheet");
+    var sheetTop = prevSheet ? prevSheet.scrollTop : 0;
+    var stats = computeStats(sessions);
+    var rec = {};
+    MUSCLES.forEach(function (m) { rec[m.id] = recoveryOf(m.id, sessions, stats); });
+    var nFresh = MUSCLES.filter(function (m) { return rec[m.id] >= 80; }).length;
+    var nTired = MUSCLES.filter(function (m) { return rec[m.id] < 40; }).length;
+    var nMid = MUSCLES.length - nFresh - nTired;
+    var freshestFocus = MUSCLES.filter(function (m) { return focusFlags[m.id]; })
+      .sort(function (a, b) { return rec[b.id] - rec[a.id]; })
+      .slice(0, 3)
+      .map(function (m) { return m.name; });
+    var dates = [];
+    sessions.forEach(function (s) { if (dates.indexOf(s.date) < 0) dates.push(s.date); });
+    var totalSets = sessions.reduce(function (acc, s) {
+      return acc + s.entries.reduce(function (a, e) { return a + e.sets; }, 0);
+    }, 0);
+    var streak = 0;
+    if (dates.length) {
+      for (var d = Math.max.apply(null, dates); dates.indexOf(d) >= 0; d--) streak++;
+    }
+    var usingExample = sessions.length > 0 && sessions.every(function (s) { return s.example; }) && sessions.length === INITIAL.length;
+
+    var weekHtml = WEEK.map(function (w) {
+      var done = dates.indexOf(w.d) >= 0;
+      var isToday = w.d === TODAY;
+      var active = weekSel === w.d;
+      return '<button type="button" class="day' + (active ? " on" : "") + '" data-action="week" data-day="' + w.d + '" aria-pressed="' + (active ? "true" : "false") + '">' +
+        '<span class="day-letter">' + dayName(w.d).slice(0, 1) + "</span>" +
+        '<span class="day-mark' + (done ? " done" : "") + (!done && isToday ? " today" : "") + '">' + (done ? "✓" : w.d) + "</span>" +
+        '<span class="day-short">' + esc(w.short) + "</span></button>";
+    }).join("");
+
+    var weekSessions = sessions.filter(function (s) { return s.date === weekSel; });
+    var weekPlan = WEEK.filter(function (w) { return w.d === weekSel; })[0];
+    var weekLine = weekSessions.length
+      ? weekSessions.map(function (s) { return esc(s.title); }).join(", ")
+      : esc(weekPlan.plan) + (weekSel === TODAY ? " (today)" : "");
+
+    var viewBox = view === "both" ? "20 2 360 386" : "20 2 160 386";
+    var svg = '<svg class="body-svg ' + (view === "both" ? "both" : "single") + '" viewBox="' + viewBox + '" role="img" aria-label="' +
+      (view === "both" ? "Front and back body" : view === "back" ? "Back body" : "Front body") + '. Tap a muscle.">';
+    if (view !== "back") svg += figure("front", 0, rec, stats);
+    if (view === "back") svg += figure("back", 0, rec, stats);
+    if (view === "both") svg += figure("back", 200, rec, stats);
+    svg += "</svg>";
+
+    var filters = [
+      { v: "all", label: "All" },
+      { v: "upper", label: "Upper" },
+      { v: "core", label: "Core" },
+      { v: "lower", label: "Lower" }
+    ].map(function (f) {
+      return chip(f.label, filter === f.v, false, "filter", ' data-value="' + f.v + '" aria-pressed="' + (filter === f.v ? "true" : "false") + '"');
+    }).join("") + chip("Focus only", focusOnly, true, "focus-only", ' aria-pressed="' + (focusOnly ? "true" : "false") + '"');
+
+    var chipPool = MUSCLES.filter(function (m) { return filter === "all" || m.group === filter; });
+    var muscleChips = chipPool.map(function (m) {
+      return '<button type="button" class="muscle' + (selected === m.id ? " on" : "") + '" data-action="select" data-id="' + m.id + '" style="opacity:' + (inFilter(m) ? 1 : 0.35) + '">' +
+        esc(m.name) + '<span class="pct' + (rec[m.id] < 40 ? " tired" : "") + '">' + rec[m.id] + "%</span></button>";
+    }).join("");
+
+    function exSets(name) {
+      var n = 0;
+      sessions.forEach(function (s) {
+        s.entries.forEach(function (e) { if (e.ex === name) n += e.sets; });
+      });
+      return n;
+    }
+    var coreNames = ["Plank", "Side plank", "Bicycle crunch", "Mountain climbers", "Hanging knee raise"];
+    var coreHtml = coreNames.map(function (n) {
+      var count = exSets(n);
+      return '<div class="core-cell"><div class="core-n' + (count > 0 ? "" : " dim") + '">' + count + "</div><div class=\"dim\" style=\"font-size:12px;margin-top:4px\">" + esc(n) + "</div></div>";
+    }).join("");
+
+    var ordered = sessions.slice().sort(function (a, b) { return b.date - a.date || b.id - a.id; });
+    var feed = showAll ? ordered : ordered.slice(0, 3);
+    var feedHtml = feed.map(function (s) {
+      var setsN = s.entries.reduce(function (a, e) { return a + e.sets; }, 0);
+      var ids = [];
+      s.entries.forEach(function (e) {
+        touches(e).primary.forEach(function (id) { if (ids.indexOf(id) < 0 && BY_ID[id]) ids.push(id); });
+      });
+      var focusHit = ids.filter(function (id) { return focusFlags[id]; }).length;
+      var glyph = (TYPE_BY_ID[s.type] || TYPES[4]).glyph;
+      return '<article class="card"><div class="sess-top"><div class="glyph">' + glyph + '</div><div class="sess-copy"><div class="sess-title">' + esc(s.title) + "</div>" +
+        '<div class="dim" style="font-size:13px">' + esc(dayLabel(s.date)) + " · " + esc(s.time) + "</div></div>" +
+        (s.example ? '<span class="example-tag">Example</span>' : "") +
+        '</div><div class="stat-row"><div><div class="num md">' + setsN + '</div><div class="dim" style="font-size:12px">sets</div></div>' +
+        '<div><div class="num md">' + ids.length + '</div><div class="dim" style="font-size:12px">muscles</div></div>' +
+        '<div><div class="num md">' + s.mins + '<span class="mins-unit"> min</span></div><div class="dim" style="font-size:12px">time</div></div></div>' +
+        '<div class="dim" style="font-size:13px">' + ids.slice(0, 5).map(function (id) { return esc(BY_ID[id].name); }).join(" · ") +
+        (focusHit > 0 ? '<span class="acc" style="font-weight:700">  ·  ' + focusHit + " focus</span>" : "") +
+        "</div></article>";
+    }).join("");
+
+    var sheet = "";
+    var sel = selected ? BY_ID[selected] : null;
+    if (sel) {
+      var selRecent = [];
+      ordered.forEach(function (s) {
+        s.entries.forEach(function (e) {
+          if (hitSets({ entries: [e] }, sel.id) > 0) selRecent.push({ s: s, e: e });
+        });
+      });
+      var lastBits = lastText(stats.last[sel.id]).split(", ");
+      var recentHtml = selRecent.length
+        ? selRecent.slice(0, 4).map(function (x) {
+          return '<div class="recent-row"><span class="recent-day">' + dayName(x.s.date) + "</span><span style=\"flex:1\">" + esc(entryText(x.e)) + "</span></div>";
+        }).join("")
+        : '<div class="dim" style="font-size:14px;padding:10px 0">Nothing logged this week.</div>';
+      sheet = '<div class="overlay" data-action="close-sheet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" data-action="stop">' +
+        '<div class="grab"></div><div class="sheet-head"><div><div class="cap">' + GROUP_NAME[sel.group] + '</div><div class="sheet-title" id="sheet-title">' + esc(sel.name) + "</div></div>" +
+        '<button type="button" class="close" data-action="close-sheet" data-autofocus aria-label="Close">×</button></div>' +
+        '<div class="stat-row"><div><div class="num' + (rec[sel.id] < 40 ? " acc" : "") + '">' + rec[sel.id] + '<span class="unit">%</span></div><div class="stat-label">recovered (est.)</div></div>' +
+        '<div><div class="num">' + half(stats.sets[sel.id] || 0) + '</div><div class="stat-label">sets this week</div></div>' +
+        '<div><div class="num tight">' + (stats.last[sel.id] ? dayName(stats.last[sel.id]) : "–") + '</div><div class="stat-label">' + esc(lastBits[1] || "last trained") + "</div></div></div>" +
+        '<button type="button" class="chip' + (focusFlags[sel.id] ? " on-acc" : "") + ' wide-btn" style="margin-top:0" data-action="toggle-focus" data-id="' + sel.id + '">' +
+        (focusFlags[sel.id] ? "★ Focus area (tap to remove)" : "☆ Mark as focus area") + "</button>" +
+        (sel.focus ? '<div class="dim mb-14" style="font-size:14px;margin-top:14px">' + esc(sel.focus) + "</div>" : '<div style="height:14px"></div>') +
+        '<div class="cap">Recent sets</div><div style="margin-top:6px">' + recentHtml + "</div>" +
+        '<div class="cap" style="margin-top:12px">From your plan</div><div style="font-size:14px;margin-top:6px">' + sel.examples.map(esc).join(" · ") + "</div></div></div>";
+    } else if (logOpen) {
+      var logPool = MUSCLES.filter(function (m) {
+        return TYPE_BY_ID[logType].pool === "all" || m.group === TYPE_BY_ID[logType].pool;
+      });
+      var typeChips = TYPES.map(function (t) {
+        return chip(t.label, logType === t.id, false, "log-type", ' data-value="' + t.id + '" aria-pressed="' + (logType === t.id ? "true" : "false") + '"');
+      }).join("");
+      var dayChoices = [
+        { d: 28, label: "Today" },
+        { d: 27, label: "Yesterday" },
+        { d: 26, label: "Thu" },
+        { d: 25, label: "Wed" }
+      ];
+      var dayChips = dayChoices.map(function (c) {
+        return chip(c.label, logDay === c.d, false, "log-day", ' data-day="' + c.d + '"');
+      }).join("");
+      var musclePick = logPool.map(function (m) {
+        var on = logMuscles.indexOf(m.id) >= 0;
+        return chip(esc(m.name), on, true, "log-muscle", ' data-id="' + m.id + '" aria-pressed="' + (on ? "true" : "false") + '"');
+      }).join("");
+      sheet = '<div class="overlay" data-action="close-sheet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="log-title" data-action="stop">' +
+        '<div class="grab"></div><div class="sheet-head" style="align-items:center"><div class="sheet-title" id="log-title" style="font-size:24px">Log workout</div>' +
+        '<button type="button" class="close" data-action="close-sheet" data-autofocus aria-label="Close">×</button></div>' +
+        '<div class="cap block-cap">Session</div><div class="chips">' + typeChips + "</div>" +
+        '<div class="cap block-cap">Day</div><div class="chips">' + dayChips + "</div>" +
+        '<div class="cap block-cap">Muscles</div><div class="chips">' + musclePick + "</div>" +
+        '<div class="steppers">' +
+        stepper("Sets", logSets, "sets", 1, 20) +
+        stepper("Reps", logReps, "reps", 0, 50) +
+        stepper("Kg", logKg, "kg", 0, 300) +
+        "</div>" +
+        '<div class="fine" style="text-align:left">Reps and kg are optional. Kg is the weight on the bar.</div>' +
+        '<button type="button" class="save" data-action="save-log"' + (logMuscles.length === 0 ? " disabled" : "") + ">Save to log</button>" +
+        '<div class="fine">Saved on this device. Reset to example data from the header.</div></div></div>';
+    }
+
+    var fab = "";
+    if (!logOpen && !sel) {
+      fab = '<div class="fab-wrap"><div class="fab-inner">' +
+        (toast ? '<div class="toast" role="status">' + esc(toast) + "</div>" : "") +
+        '<button type="button" class="fab" data-action="open-log">+ Log workout</button></div></div>';
+    }
+
+    var app = document.getElementById("app");
+    app.innerHTML =
+      '<header class="top"><div><div class="cap">Sat 28 Nov</div><h1>Training</h1></div>' +
+      '<div class="meta"><div class="meta-note">' + (usingExample ? "Example data" : "Saved on this device") + "</div>" +
+      '<button type="button" class="reset' + (resetArmed ? " armed" : "") + '" data-action="reset">' +
+      (resetArmed ? "Tap again to reset" : "Reset to example data") + "</button></div></header>" +
+      '<div class="cols"><div class="col">' +
+      '<section class="card" aria-label="This week"><div class="cap">This week</div><div class="stat-row">' +
+      '<div><div class="num">' + dates.length + '</div><div class="stat-label">sessions</div></div>' +
+      '<div><div class="num">' + totalSets + '</div><div class="stat-label">sets</div></div>' +
+      '<div><div class="num acc">' + streak + '</div><div class="stat-label">day streak</div></div></div>' +
+      '<div class="week">' + weekHtml + '</div><div class="week-note"><span class="dim">' + esc(dayLabel(weekSel)) + ": </span>" + weekLine + "</div></section>" +
+      '<section class="card" aria-label="Body map"><div class="map-head"><div class="cap">Body map</div><div class="map-note">' +
+      (usingExample ? "Estimated from example logs" : "Estimated from your logs") + "</div></div>" +
+      '<div class="stat-row"><div><div class="num sm">' + nFresh + '</div><div class="stat-label">fresh</div></div>' +
+      '<div><div class="num sm">' + nMid + '</div><div class="stat-label">recovering</div></div>' +
+      '<div><div class="num sm acc">' + nTired + '</div><div class="stat-label">tired</div></div></div>' +
+      seg([{ v: "front", label: "Front", action: "view" }, { v: "back", label: "Back", action: "view" }, { v: "both", label: "Both", action: "view" }], view) +
+      '<div class="gap-10"></div>' +
+      seg([{ v: "recovery", label: "Recovery", action: "mode" }, { v: "volume", label: "Weekly sets", action: "mode" }], mode) +
+      svg +
+      '<div class="legend"><span>' + (mode === "recovery" ? "Fresh" : "0 sets") + '</span><span class="legend-bar"></span><span>' +
+      (mode === "recovery" ? "Tired" : "Example target") + "</span></div>" +
+      '<div class="hint">Dashed outline marks a focus area. Tap a muscle for details.</div>' +
+      '<div class="chips" style="margin-top:16px">' + filters + "</div>" +
+      '<div class="chips" style="margin-top:12px">' + muscleChips + "</div>" +
+      (freshestFocus.length ? '<div class="fresh-line"><span class="dim">Freshest focus areas: </span>' + freshestFocus.map(esc).join(", ") + "</div>" : "") +
+      "</section></div><div class=\"col\">" +
+      '<section class="card" aria-label="Focus goals"><div class="cap">Focus goals</div>' +
+      '<div class="goal" style="margin-top:16px"><div class="goal-top"><div class="goal-name">Overhead press</div><div class="goal-target">goal: clean sets at 40 kg</div></div>' +
+      '<div class="goal-now"><span class="num acc">37.5</span><span class="dim">kg × 5, working weight</span></div>' +
+      '<div class="bar"><span style="width:94%"></span></div>' +
+      '<div class="dim" style="font-size:13px;margin-top:8px">Several clean sets just under 40, then 1–1.25 kg jumps.</div></div>' +
+      '<div class="goal"><div class="goal-name">Pull-up progression</div><div class="stages">' +
+      '<div class="stage"><div class="stage-bar done"></div><div class="stage-name">Dead hang</div></div>' +
+      '<div class="stage"><div class="stage-bar done"></div><div class="stage-name">Scap pull</div></div>' +
+      '<div class="stage"><div class="stage-bar now"></div><div class="stage-name now">Negatives</div></div>' +
+      '<div class="stage"><div class="stage-bar"></div><div class="stage-name">First rep</div></div></div>' +
+      '<div class="dim" style="font-size:13px">Now on slow negatives. Stop a few reps short of failure, add a row or pulldown.</div></div>' +
+      '<div class="goal"><div class="goal-name" style="margin-bottom:12px">Core sets this week</div><div class="core-grid">' + coreHtml + "</div></div></section>" +
+      '<div><div class="cap feed-kicker">Recent activity</div><div class="feed" style="margin-top:12px">' + feedHtml + "</div>" +
+      (ordered.length > 3
+        ? '<button type="button" class="chip wide-btn" data-action="toggle-feed">' + (showAll ? "Show fewer" : "Show all " + ordered.length) + "</button>"
+        : "") +
+      "</div></div></div>" + sheet + fab;
+
+    document.body.classList.toggle("sheet-open", !!(selected || logOpen));
+    window.scrollTo(0, y);
+    var nextSheet = document.querySelector(".sheet");
+    if (nextSheet) nextSheet.scrollTop = sheetTop;
+    if (pendingFocus) {
+      var btn = document.querySelector("[data-autofocus]");
+      if (btn) btn.focus();
+      pendingFocus = false;
+    }
+  }
+
+  function stepValue(field, dir, min, max) {
+    var step = field === "kg" ? 1.25 : 1;
+    var current = field === "sets" ? logSets : field === "reps" ? logReps : logKg;
+    var next = Math.round((current + dir * step) * 100) / 100;
+    next = Math.max(min, Math.min(max, next));
+    if (field === "sets") logSets = next;
+    else if (field === "reps") logReps = next;
+    else logKg = next;
+  }
+
+  function saveLog() {
+    if (!logMuscles.length) return;
+    var t = TYPE_BY_ID[logType];
+    var nextId = sessions.reduce(function (acc, s) { return Math.max(acc, s.id); }, 0) + 1;
+    var entry = { ex: t.label + " work", sets: logSets, muscles: logMuscles.slice() };
+    if (logReps > 0) entry.reps = logReps;
+    if (logKg > 0) entry.kg = logKg;
+    sessions = sessions.concat([{
+      id: nextId,
+      date: logDay,
+      type: logType,
+      title: t.label + " session",
+      time: "now",
+      mins: 30,
+      entries: [entry]
+    }]);
+    logOpen = false;
+    selected = null;
+    persist();
+    showToast("Logged " + logSets + " sets. Saved on this device.");
+  }
+
+  document.getElementById("app").addEventListener("click", function (e) {
+    var el = e.target.closest("[data-action]");
+    if (!el) return;
+    var action = el.getAttribute("data-action");
+    if (action === "stop") return;
+    if (action === "week") { weekSel = Number(el.getAttribute("data-day")); resetArmed = false; }
+    else if (action === "view") { view = el.getAttribute("data-value"); resetArmed = false; }
+    else if (action === "mode") { mode = el.getAttribute("data-value"); resetArmed = false; }
+    else if (action === "filter") { filter = el.getAttribute("data-value"); resetArmed = false; }
+    else if (action === "focus-only") { focusOnly = !focusOnly; resetArmed = false; }
+    else if (action === "select") {
+      selected = el.getAttribute("data-id");
+      logOpen = false;
+      pendingFocus = true;
+      resetArmed = false;
+    } else if (action === "close-sheet") {
+      selected = null;
+      logOpen = false;
+    } else if (action === "toggle-focus") {
+      var id = el.getAttribute("data-id");
+      focusFlags[id] = !focusFlags[id];
+      persist();
+    } else if (action === "open-log") {
+      logOpen = true;
+      selected = null;
+      pendingFocus = true;
+      resetArmed = false;
+    } else if (action === "log-type") {
+      logType = el.getAttribute("data-value");
+      logMuscles = TYPE_BY_ID[logType].preset.slice();
+    } else if (action === "log-day") {
+      logDay = Number(el.getAttribute("data-day"));
+    } else if (action === "log-muscle") {
+      var mid = el.getAttribute("data-id");
+      logMuscles = logMuscles.indexOf(mid) >= 0
+        ? logMuscles.filter(function (x) { return x !== mid; })
+        : logMuscles.concat([mid]);
+    } else if (action === "step") {
+      stepValue(el.getAttribute("data-field"), Number(el.getAttribute("data-dir")), Number(el.getAttribute("data-min")), Number(el.getAttribute("data-max")));
+    } else if (action === "save-log") {
+      saveLog();
+    } else if (action === "toggle-feed") {
+      showAll = !showAll;
+    } else if (action === "reset") {
+      if (!resetArmed) { resetArmed = true; render(); return; }
+      sessions = clone(INITIAL);
+      focusFlags = defaultFocus();
+      selected = null;
+      logOpen = false;
+      resetArmed = false;
+      persist();
+      showToast("Restored example data.");
+    }
+    render();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && (selected || logOpen)) {
+      selected = null;
+      logOpen = false;
+      render();
+    }
+  });
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
