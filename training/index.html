@@ -131,7 +131,7 @@
   .stat-row { display: flex; gap: 12px; margin-top: 14px; }
   .stat-row > div { flex: 1; min-width: 0; }
   .stat-label { color: var(--dim); font-size: 13px; margin-top: 4px; }
-  .week { display: flex; gap: 2px; margin-top: 20px; }
+  .week { display: flex; gap: 0; margin-top: 20px; }
   .day {
     flex: 1 1 0;
     min-width: 0;
@@ -178,6 +178,57 @@
     padding-top: 12px;
     font-size: 14px;
   }
+  .week-row {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (min-width: 800px) {
+    .week-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .today-head {
+    margin: 12px 0 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    line-height: 1.25;
+  }
+  .today-targets { margin: 14px 0 0; font-size: 15px; }
+  .today-run {
+    margin: 10px 0 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    line-height: 1.35;
+  }
+  .today-note { margin: 8px 0 0; font-size: 14px; color: var(--dim); }
+  .today-list { margin: 10px 0 0; padding-left: 18px; font-size: 15px; }
+  .today-list li { margin: 6px 0; }
+  .reminders { margin-top: 18px; border-top: 1px solid var(--hair); padding-top: 14px; }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 8px 0;
+    border-top: 1px solid var(--hair);
+    cursor: pointer;
+    font-size: 15px;
+  }
+  .check:first-of-type { border-top: none; }
+  .check input {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    flex: none;
+    accent-color: #FF5A1F;
+  }
+  .check span { min-width: 0; }
   .map-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .map-note { font-size: 12px; color: var(--dim); text-align: right; }
   .seg {
@@ -660,14 +711,41 @@
   ];
 
   var WEEK = [
-    { d: 23, short: "Upper", plan: "Upper gym + swim, 8-min core", time: "06:00" },
-    { d: 24, short: "Run", plan: "Easy run + harder 12-min core", time: "06:30", mins: 48 },
-    { d: 25, short: "Run", plan: "Easy run + 8-min core + stretches", time: "06:30", mins: 40 },
-    { d: 26, short: "Lower", plan: "Lower gym + swim, 8-min core", time: "06:00" },
-    { d: 27, short: "HYROX", plan: "HYROX 07:00, counts as core", time: "07:00" },
-    { d: 28, short: "Core", plan: "Harder 12-min core, optional easy bike" },
-    { d: 29, short: "Rest", plan: "Rest day + 8-min core" }
+    { short: "Upper", plan: "Upper gym + swim" },
+    { short: "Run", plan: "Run" },
+    { short: "Lower", plan: "Lower gym + swim" },
+    { short: "Rest", plan: "Rest / office day" },
+    { short: "HYROX", plan: "HYROX 07:00, counts as core", time: "07:00" },
+    { short: "Long", plan: "Long run + core" },
+    { short: "Rest", plan: "Rest" }
   ];
+  var RACE_DAY = "2027-04-18";
+  var RACE_WEEK_START = "2027-04-12";
+  var RUN_BY_MONDAY = {
+    "2026-12-07": { tue: "30 min easy", sat: "8 km easy" },
+    "2026-12-14": { tue: "35 min easy", sat: "9 km easy" },
+    "2026-12-21": { tue: "35 min easy", sat: "10 km easy" },
+    "2026-12-28": { tue: "40 min easy", sat: "11 km easy" },
+    "2027-01-04": { tue: "40 min easy + 4 strides", sat: "12 km easy" },
+    "2027-01-11": { tue: "30 min easy", sat: "9 km easy" },
+    "2027-01-18": { tue: "40 min easy + 6 strides", sat: "13 km easy" },
+    "2027-01-25": { tue: "3×5 min steady (about 5:50/km)", sat: "14 km easy" },
+    "2027-02-01": { tue: "2×8 min at 5:40/km", sat: "15 km easy" },
+    "2027-02-08": { tue: "35 min easy + strides", sat: "11 km easy" },
+    "2027-02-15": { tue: "3×8 min at 5:40", sat: "16 km easy" },
+    "2027-02-22": { tue: "2×12 min at 5:40", sat: "17 km easy" },
+    "2027-03-01": { tue: "20 min at 5:40", sat: "18 km easy" },
+    "2027-03-08": { tue: "35 min easy", sat: "12 km, last 3 km at 5:40" },
+    "2027-03-15": { tue: "3×10 min at 5:40", sat: "19 km easy" },
+    "2027-03-22": { tue: "25 min at 5:40", sat: "20 km easy (peak)" },
+    "2027-03-29": { tue: "2×12 min at 5:40", sat: "14 km with 5 km at 5:40" },
+    "2027-04-05": { tue: "30 min easy + strides", sat: "10 km easy" },
+    "2027-04-12": { tue: "25 min with 3×3 min at 5:40", sat: "rest or 15 min shakeout" }
+  };
+  var RUN_EASY = { tue: "easy 30–45 min", sat: "easy 30–45 min" };
+  var REMIND_KEY = "bfitz-training-reminders-v1";
+  var reminders = {};
+  var WEEKDAY_FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
   var TYPES = [
     { id: "upper", label: "Upper", glyph: "U", preset: ["fdelt", "chest", "lats"], pool: "upper" },
@@ -818,6 +896,7 @@
     Lower: { primary: ["quads", "glutes", "hams"], secondary: [] },
     Core: { primary: ["abs", "obliques"], secondary: [] },
     Run: { primary: ["calves"], secondary: [] },
+    Long: { primary: ["calves"], secondary: [] },
     HYROX: { primary: ["quads", "glutes", "abs", "forearms"], secondary: ["hams", "calves", "sdelt", "lats", "hipflex"] }
   };
   var MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -903,7 +982,184 @@
     return n;
   }
   function isIso(k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }
-  function todayKeyNow() { return isoDate(atMidnight(new Date())); }
+  function dublinToday() {
+    var fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Dublin",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23"
+    });
+    var map = {};
+    fmt.formatToParts(new Date()).forEach(function (p) { map[p.type] = p.value; });
+    return {
+      date: new Date(Number(map.year), Number(map.month) - 1, Number(map.day)),
+      hour: Number(map.hour === "24" ? "0" : map.hour),
+      minute: Number(map.minute),
+      second: Number(map.second)
+    };
+  }
+  function todayKeyNow() { return isoDate(dublinToday().date); }
+  function runWeek(monday) {
+    var key = isoDate(monday);
+    if (RUN_BY_MONDAY[key]) return RUN_BY_MONDAY[key];
+    return RUN_EASY;
+  }
+  function runLine(date) {
+    var wd = weekdayIndex(date);
+    var week = runWeek(mondayOnOrBefore(date));
+    if (wd === 1) return week.tue;
+    if (wd === 5) return week.sat;
+    return "";
+  }
+  function hasPace(line) { return /5:40|5:50|stride|steady/i.test(line || ""); }
+  function isEasyLine(line) { return !!line && !hasPace(line) && !/shakeout|^rest/i.test(line); }
+  function longKm(line) {
+    var match = String(line || "").match(/(\d+)\s*km/i);
+    return match ? Number(match[1]) : 0;
+  }
+  function isRaceDay(date) { return isoDate(date) === RACE_DAY; }
+  function isLongFuelDay(date) {
+    if (isRaceDay(date)) return true;
+    return weekdayIndex(date) === 5 && longKm(runLine(date)) >= 14;
+  }
+  function inRaceWeek(date) {
+    var key = isoDate(date);
+    return key >= RACE_WEEK_START && key <= RACE_DAY;
+  }
+  function isTrainingDay(date) {
+    var wd = weekdayIndex(date);
+    return wd === 0 || wd === 1 || wd === 2 || wd === 4 || wd === 5 || isRaceDay(date);
+  }
+  function reminderItems(date) {
+    var items = [];
+    if (weekdayIndex(date) === 4) items.push({ id: "stretch", text: "Stretches" });
+    else items.push({ id: "core", text: "8-min core: dead bug, side plank, light carry" });
+    items.push({ id: "protein", text: "Protein shake / hit 150–180 g protein" });
+    if (isTrainingDay(date)) items.push({ id: "mag", text: "Magnesium at bedtime" });
+    items.push({ id: "water", text: "Water through the day" });
+    if (isLongFuelDay(shiftDays(date, 1))) items.push({ id: "pack", text: "Pack a gel and water for tomorrow" });
+    if (isLongFuelDay(date)) items.push({ id: "gel", text: "Gel around 60–75 min in" });
+    if (inRaceWeek(date)) items.push({ id: "race", text: "Easy week, sleep well" });
+    return items;
+  }
+  function loadReminders() {
+    try {
+      var raw = localStorage.getItem(REMIND_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== "object" || Array.isArray(data)) return;
+      var next = {};
+      Object.keys(data).forEach(function (k) {
+        if (!isIso(k) || !data[k] || typeof data[k] !== "object") return;
+        var day = {};
+        Object.keys(data[k]).forEach(function (id) { if (data[k][id] === true) day[id] = true; });
+        if (Object.keys(day).length) next[k] = day;
+      });
+      reminders = next;
+    } catch (err) {
+      reminders = {};
+    }
+  }
+  function saveReminders() {
+    try { localStorage.setItem(REMIND_KEY, JSON.stringify(reminders)); }
+    catch (err) { /* private mode or quota: checks last for this visit only */ }
+  }
+  function bullets(items) {
+    return '<ul class="today-list">' + items.map(function (item) { return "<li>" + esc(item) + "</li>"; }).join("") + "</ul>";
+  }
+  function paceNote(line) {
+    return hasPace(line) ? '<p class="today-note">Pace work sits inside about 10 min of easy warm-up and 10 min of cool-down.</p>' : "";
+  }
+  function todayHeadline(date) {
+    var name = WEEKDAY_FULL[weekdayIndex(date)];
+    var wd = weekdayIndex(date);
+    if (isRaceDay(date)) return name + ": today you have the half marathon";
+    if (wd === 0 || wd === 2) return name + ": today you have Swim & Gym";
+    if (wd === 1) return name + ": today you have " + (isEasyLine(runLine(date)) ? "an easy run" : "a run");
+    if (wd === 3) return name + ": today you have a rest day";
+    if (wd === 4) return name + ": today you have HYROX";
+    if (wd === 5) {
+      var sat = runLine(date);
+      if (/shakeout|^rest/i.test(sat)) return name + ": today you have a shakeout";
+      return name + ": today you have a long run";
+    }
+    return name + ": today you have a rest day";
+  }
+  function todayDetails(date) {
+    var wd = weekdayIndex(date);
+    var line = runLine(date);
+    if (isRaceDay(date)) {
+      return '<p class="today-targets"><span class="dim">Targets: </span>the half marathon.</p>' +
+        '<p class="today-note">Race day. Run the plan you have practised. Nothing extra before the start.</p>';
+    }
+    if (wd === 0) {
+      return '<p class="today-targets"><span class="dim">Targets: </span>chest, back and shoulders.</p>' +
+        bullets([
+          "Pull-ups, 3× a few reps short of failure. Use a band if you need it.",
+          "Overhead press, 3×6–8.",
+          "Incline DB press or push-ups, 2 work sets. Stop 2–3 reps short.",
+          "Seated or chest-supported row, 3×8–10.",
+          "Face pulls, 2×12–15."
+        ]) +
+        '<p class="today-note">Then a swim of 20–30 min easy, from 07:00, and the harder 12-min core: hanging knee raises or reverse crunches, ab-wheel or plank walkouts, and a heavier carry.</p>';
+    }
+    if (wd === 1) {
+      return '<p class="today-targets"><span class="dim">Targets: </span>aerobic base for the half marathon.</p>' +
+        '<p class="today-run">' + esc(line) + "</p>" +
+        (isEasyLine(line) ? '<p class="today-note">Easy means conversational.</p>' : "") +
+        paceNote(line) +
+        '<p class="today-note">Then 8-min core.</p>';
+    }
+    if (wd === 2) {
+      return '<p class="today-targets"><span class="dim">Targets: </span>legs, glutes and core.</p>' +
+        bullets([
+          "Goblet or back squat, 3×6–8.",
+          "Romanian deadlift, 3×8.",
+          "Split squat or reverse lunge, 2×8 each leg.",
+          "Calf raises, 3×12–15.",
+          "Suitcase carry, 2× a lap each side."
+        ]) +
+        '<p class="today-note">Then an easy swim of 20–30 min, plus 8-min core. No run.</p>';
+    }
+    if (wd === 3) {
+      return '<p class="today-targets"><span class="dim">Targets: </span>recovery.</p>' +
+        '<p class="today-note">Rest, or a Dublin office day. Lower gym goes on whichever of Wednesday or Thursday you are home, and the default is Wednesday lower, Thursday rest. Optional 8-min core in the evening.</p>';
+    }
+    if (wd === 4) {
+      return '<p class="today-targets"><span class="dim">Targets: </span>the hard conditioning day.</p>' +
+        '<p class="today-note">HYROX at 07:00. Go by feel. The class counts as core. Stretches after. No extra run or chest work.</p>';
+    }
+    if (wd === 5) {
+      if (/shakeout|^rest/i.test(line)) {
+        return '<p class="today-targets"><span class="dim">Targets: </span>stay fresh for Sunday.</p>' +
+          '<p class="today-run">' + esc(line) + "</p>" +
+          '<p class="today-note">The half marathon is tomorrow.</p>';
+      }
+      return '<p class="today-targets"><span class="dim">Targets: </span>endurance.</p>' +
+        '<p class="today-run">' + esc(line) + "</p>" +
+        paceNote(line) +
+        '<p class="today-note">Then the harder 12-min core. Easy bike instead if your legs are heavy.</p>';
+    }
+    return '<p class="today-targets"><span class="dim">Targets: </span>recovery.</p>' +
+      '<p class="today-note">Rest, 8-min core and stretches.</p>';
+  }
+  function todayCard(date) {
+    var key = isoDate(date);
+    var saved = reminders[key] || {};
+    var checks = reminderItems(date).map(function (item) {
+      var on = !!saved[item.id];
+      return '<label class="check"><input type="checkbox" data-action="remind" data-date="' + key + '" data-id="' + item.id + '"' +
+        (on ? " checked" : "") + '><span>' + esc(item.text) + "</span></label>";
+    }).join("");
+    return '<section class="card" aria-label="Today"><div class="cap">Today</div>' +
+      '<h2 class="today-head">' + esc(todayHeadline(date)) + "</h2>" +
+      todayDetails(date) +
+      '<div class="reminders"><div class="cap">Daily reminders</div>' + checks + "</div></section>";
+  }
   function defaultMenu() {
     return { press: { stage: 1, sessions: [], doneStages: {} }, pressToday: { date: "", done: 0 }, pullup: { current: 2, days: {} }, core: {} };
   }
@@ -990,7 +1246,7 @@
     function add(id) { if (types.indexOf(id) < 0) types.push(id); }
     if (log.ticked && (log.plan.short === "Upper" || log.plan.short === "Lower")) add("gym");
     if (log.pressCount > 0 || log.setsToday > 0 || log.pullStep >= 0) add("gym");
-    if (log.ticked && log.plan.short === "Run") add("run");
+    if (log.ticked && (log.plan.short === "Run" || log.plan.short === "Long")) add("run");
     // Swim is a legend colour only. Do not infer it from "gym + swim" plan text.
     if (log.ticked && log.plan.short === "HYROX") add("hyrox");
     if ((log.ticked && log.plan.short === "Core") || log.coreNames.length) add("core");
@@ -1022,14 +1278,14 @@
       if (uLine) gym.push(uLine);
       bits.push("Gym: " + gym.join(". "));
     }
-    if (act.types.indexOf("run") >= 0) bits.push("Run: Easy run, " + (log.plan.mins || 0) + " min");
+    if (act.types.indexOf("run") >= 0) bits.push("Run: " + (runLine(date) || "Easy run"));
     if (act.types.indexOf("hyrox") >= 0) bits.push("HYROX, " + (log.plan.time || "07:00"));
     if (act.types.indexOf("core") >= 0) {
       var coreBits = log.coreNames.map(function (name) { return name + " " + log.coreDay[name] + (log.coreDay[name] === 1 ? " set" : " sets"); });
       bits.push("Core" + (coreBits.length ? ": " + coreBits.join(", ") : ""));
     }
     if (!act.types.length && act.rest) bits.push("Rest");
-    if (!bits.length) bits.push(date.getTime() > atMidnight(new Date()).getTime() ? "Upcoming" : "Nothing logged");
+    if (!bits.length) bits.push(date.getTime() > dublinToday().date.getTime() ? "Upcoming" : "Nothing logged");
     return shortDate(date) + ". " + bits.join(". ");
   }
   function squareBackground(colours) {
@@ -1078,7 +1334,8 @@
       cards.push(cardShell(log.plan.short === "Lower" ? "L" : "U", title, meta, list));
     }
     if (act.types.indexOf("run") >= 0) {
-      cards.push(cardShell("R", "Easy run", shortDate(date) + (log.plan.time ? " · " + log.plan.time : ""), '<div class="stat-row"><div><div class="num md">' + (log.plan.mins || 0) + '<span class="mins-unit"> min</span></div><div class="dim" style="font-size:12px">duration</div></div></div>'));
+      var runTitle = log.plan.short === "Long" ? "Long run" : "Run";
+      cards.push(cardShell("R", runTitle, shortDate(date), '<p class="today-run">' + esc(runLine(date) || "Easy run") + "</p>"));
     }
     if (act.types.indexOf("hyrox") >= 0) {
       // Whoop: when a wearable is connected, attach strain, calories and heart rate here. Nothing from that feed is shown.
@@ -1230,7 +1487,7 @@
     var y = window.scrollY;
     var prevSheet = document.querySelector(".sheet");
     var sheetTop = prevSheet ? prevSheet.scrollTop : 0;
-    var todayDate = atMidnight(new Date());
+    var todayDate = dublinToday().date;
     var trained = mapModel(todayDate);
     var stats = { sets: trained.sets };
     var rec = {};
@@ -1256,7 +1513,8 @@
       var done = !future && !!ticks[key];
       if (done) tickedThisWeek++;
       var isToday = key === todayKey;
-      var label = DAYS_FULL[date.getDay()] + " " + date.getDate() + " " + MONTHS_FULL[date.getMonth()] + ", " + w.short;
+      var spoken = w.short === "Long" ? "Long run" : w.short;
+      var label = DAYS_FULL[date.getDay()] + " " + date.getDate() + " " + MONTHS_FULL[date.getMonth()] + ", " + spoken;
       if (future) label += ", upcoming";
       return '<button type="button" class="day' + (isToday ? " on" : "") + '" data-action="week-tick" data-date="' + key + '"' +
         ' aria-pressed="' + (done ? "true" : "false") + '"' +
@@ -1267,8 +1525,11 @@
         '<span class="day-short" aria-hidden="true">' + esc(w.short) + "</span></button>";
     }).join("");
 
-    var todayPlan = WEEK[weekdayIndex(todayDate)];
-    var weekLine = esc(todayPlan.plan) + " (today)";
+    var todayWd = weekdayIndex(todayDate);
+    var weekLine = esc(WEEK[todayWd].plan);
+    if (todayWd === 1) weekLine = esc("Run, " + runLine(todayDate));
+    if (todayWd === 5) weekLine = esc("Long run, " + runLine(todayDate));
+    if (isRaceDay(todayDate)) weekLine = "Half marathon";
 
     var svg = '<svg class="body-svg both" viewBox="20 2 360 386" role="img" aria-label="Front and back body. Tap a muscle.">';
     svg += figure("front", 0, rec, stats);
@@ -1432,16 +1693,18 @@
 
     var app = document.getElementById("app");
     app.innerHTML =
-      '<header class="top"><div><a class="home" href="/">Home</a><div class="cap">Sat 28 Nov</div><h1>Training</h1></div>' +
+      '<header class="top"><div><a class="home" href="/">Home</a><div class="cap">' + esc(shortDate(todayDate)) + '</div><h1>Training</h1></div>' +
       '<div class="meta"><div class="meta-note">' + (usingExample ? "Example data" : "Saved on this device") + "</div>" +
       '<button type="button" class="reset' + (resetArmed ? " armed" : "") + '" data-action="reset">' +
       (resetArmed ? "Tap again to reset" : "Reset to example data") + "</button></div></header>" +
-      '<div class="cols"><div class="col">' +
+      '<div class="week-row">' +
       '<section class="card" aria-label="This week"><div class="cap">This week</div><div class="stat-row">' +
       '<div><div class="num">' + tickedThisWeek + '</div><div class="stat-label">sessions</div></div>' +
       '<div><div class="num">' + totalSets + '</div><div class="stat-label">sets</div></div>' +
       '<div><div class="num acc">' + streak + '</div><div class="stat-label">day streak</div></div></div>' +
       '<div class="week" role="group" aria-label="Days this week">' + weekHtml + '</div><div class="week-note"><span class="dim">' + esc(shortDate(todayDate)) + ": </span>" + weekLine + "</div></section>" +
+      todayCard(todayDate) +
+      '</div><div class="cols"><div class="col">' +
       '<section class="card" aria-label="Body map"><div class="map-head"><div class="cap">Body map</div><div class="map-note">Based on your last 7 days</div></div>' +
       '<div class="stat-row"><div><div class="num sm">' + nFresh + '</div><div class="stat-label">fresh</div></div>' +
       '<div><div class="num sm">' + nMid + '</div><div class="stat-label">recovering</div></div>' +
@@ -1521,10 +1784,10 @@
     var el = e.target.closest("[data-action]");
     if (!el) return;
     var action = el.getAttribute("data-action");
-    if (action === "stop") return;
+    if (action === "stop" || action === "remind") return;
     if (action === "week-tick") {
       var tickKey = el.getAttribute("data-date");
-      var tickToday = isoDate(atMidnight(new Date()));
+      var tickToday = isoDate(dublinToday().date);
       if (!tickKey || el.getAttribute("aria-disabled") === "true" || tickKey > tickToday) return;
       if (ticks[tickKey]) delete ticks[tickKey];
       else ticks[tickKey] = true;
@@ -1601,7 +1864,7 @@
       saveMenu();
       focusSel = "core-" + minusName;
     } else if (action === "cal-prev") {
-      var calNow = atMidnight(new Date());
+      var calNow = dublinToday().date;
       var calY = calMonth < 0 ? calNow.getFullYear() : calYear;
       var calM = calMonth < 0 ? calNow.getMonth() : calMonth;
       var calPrev = new Date(calY, calM - 1, 1);
@@ -1609,7 +1872,7 @@
       calMonth = calPrev.getMonth();
     } else if (action === "cal-next") {
       if (el.getAttribute("aria-disabled") === "true") return;
-      var calNow2 = atMidnight(new Date());
+      var calNow2 = dublinToday().date;
       var calNext = new Date(calYear, calMonth + 1, 1);
       var calCap = new Date(calNow2.getFullYear(), calNow2.getMonth(), 1);
       if (calNext.getTime() >= calCap.getTime()) calMonth = -1;
@@ -1717,13 +1980,25 @@
   });
   function scheduleMidnight() {
     clearTimeout(midnightTimer);
-    var now = new Date();
-    var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    var now = dublinToday();
+    var remain = ((23 - now.hour) * 3600 + (59 - now.minute) * 60 + (60 - now.second)) * 1000 + 50;
     midnightTimer = setTimeout(function () {
       render();
       scheduleMidnight();
-    }, Math.max(1000, next.getTime() - now.getTime() + 50));
+    }, Math.max(1000, remain));
   }
+  document.getElementById("app").addEventListener("change", function (e) {
+    var input = e.target.closest("[data-action='remind']");
+    if (!input) return;
+    var key = input.getAttribute("data-date");
+    var id = input.getAttribute("data-id");
+    if (!isIso(key) || !id) return;
+    if (!reminders[key]) reminders[key] = {};
+    if (input.checked) reminders[key][id] = true;
+    else delete reminders[key][id];
+    if (!Object.keys(reminders[key]).length) delete reminders[key];
+    saveReminders();
+  });
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) render();
   });
@@ -1731,6 +2006,7 @@
   load();
   loadTicks();
   loadMenu();
+  loadReminders();
   render();
   scheduleMidnight();
 })();
