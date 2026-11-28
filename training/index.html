@@ -257,6 +257,15 @@
   .stage-bar.done { background: var(--acc); opacity: 0.45; }
   .stage-bar.now { background: var(--acc); opacity: 1; }
   .stage-name { font-size: 12px; margin-top: 6px; color: var(--dim); }
+  button.stage-name {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
   .stage-name.now { color: var(--ink); font-weight: 700; }
   .core-grid { display: flex; flex-wrap: wrap; gap: 10px; }
   .core-cell {
@@ -306,6 +315,110 @@
     align-items: center;
   }
   .wide-btn { width: 100%; margin-top: 12px; }
+  .goal-kicker { margin-top: 14px; }
+  .stage-name.did { color: var(--acc); font-weight: 700; }
+  .stage-link {
+    display: block;
+    margin-top: 4px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--dim);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+    min-height: 32px;
+  }
+  .stage-current { display: block; margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--acc); min-height: 32px; }
+  .text-btn {
+    margin-top: 4px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--dim);
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .text-btn[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+  .markers { display: flex; gap: 8px; margin-top: 8px; }
+  .marker {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 14px;
+    border: 1px solid var(--hair2);
+    background: transparent;
+    color: var(--ink);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .marker[aria-pressed="true"] { background: var(--acc); color: #000; border-color: var(--acc); }
+  .marker[aria-disabled="true"] { color: var(--dim); cursor: default; }
+  .core-cell { position: relative; padding: 0; }
+  .core-tap {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    padding: 10px 12px 32px;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  .core-week { display: block; margin-top: 4px; font-size: 12px; color: var(--dim); }
+  .core-minus {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    border: 1px solid var(--hair2);
+    background: #000;
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .act-lines { margin: 10px 0 0; padding: 0; list-style: none; }
+  .act-lines li { font-size: 14px; padding: 6px 0; border-top: 1px solid var(--hair); }
+  .cal-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+  .cal-nav h2 { margin: 0; font-size: 16px; font-weight: 700; }
+  .cal-nav button {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--hair2);
+    background: transparent;
+    color: var(--ink);
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .cal-nav button[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+  .cal-dows, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-dows { margin-top: 12px; }
+  .cal-dow { text-align: center; font-size: 11px; font-weight: 600; color: var(--dim); }
+  .cal-grid { margin-top: 4px; }
+  .cal-pad { aspect-ratio: 1; }
+  .cal-day {
+    aspect-ratio: 1;
+    min-height: 28px;
+    border-radius: 3px;
+    border: 1px solid #3a3a3f;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    position: relative;
+  }
+  .cal-day.is-today { box-shadow: inset 0 0 0 1.5px #fff; }
+  .cal-legend { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .cal-legend li { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); }
+  .swatch { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+  .swatch.empty { border: 1px solid #3a3a3f; background: transparent; }
+  .cal-note { min-height: 2.8em; margin-top: 10px; font-size: 14px; }
   .overlay {
     position: fixed;
     inset: 0;
@@ -533,11 +646,11 @@
   ];
 
   var WEEK = [
-    { d: 23, short: "Upper", plan: "Upper gym + swim, 8-min core" },
-    { d: 24, short: "Run", plan: "Easy run + harder 12-min core" },
-    { d: 25, short: "Run", plan: "Easy run + 8-min core + stretches" },
-    { d: 26, short: "Lower", plan: "Lower gym + swim, 8-min core" },
-    { d: 27, short: "HYROX", plan: "HYROX 07:00, counts as core" },
+    { d: 23, short: "Upper", plan: "Upper gym + swim, 8-min core", time: "06:00" },
+    { d: 24, short: "Run", plan: "Easy run + harder 12-min core", time: "06:30", mins: 48 },
+    { d: 25, short: "Run", plan: "Easy run + 8-min core + stretches", time: "06:30", mins: 40 },
+    { d: 26, short: "Lower", plan: "Lower gym + swim, 8-min core", time: "06:00" },
+    { d: 27, short: "HYROX", plan: "HYROX 07:00, counts as core", time: "07:00" },
     { d: 28, short: "Core", plan: "Harder 12-min core, optional easy bike" },
     { d: 29, short: "Rest", plan: "Rest day + 8-min core" }
   ];
@@ -647,7 +760,6 @@
   var focusFlags = defaultFocus();
   var selected = null;
   var sessions = clone(INITIAL);
-  var weekSel = TODAY;
   var showAll = false;
   var logOpen = false;
   var logType = "core";
@@ -660,6 +772,43 @@
   var toastTimer = 0;
   var resetArmed = false;
   var pendingFocus = false;
+  var focusDate = "";
+  var focusSel = "";
+  var TICK_KEY = "bfitz-training-ticks-v1";
+  var MENU_KEY = "bfitz-training-menu-v1";
+  var ticks = {};
+  var menu = null;
+  var calYear = 0;
+  var calMonth = -1;
+  var holdTimer = 0;
+  var holdFired = false;
+  var midnightTimer = 0;
+  var CORE_TARGET = 2;
+  var CORE_NAMES = ["Plank", "Side plank", "Bicycle crunch", "Mountain climbers", "Hanging knee raise"];
+  var PULLUP_STEPS = [
+    { label: "Dead hang", primary: ["lats", "forearms"], secondary: [] },
+    { label: "Scap pull", primary: ["lats", "upback"], secondary: [] },
+    { label: "Negatives", primary: ["lats", "biceps"], secondary: ["upback", "forearms"] },
+    { label: "First rep", primary: ["lats", "biceps"], secondary: ["upback", "forearms"] }
+  ];
+  var PULLUP_HINTS = [
+    "Dead hangs. Build up the time you can hang.",
+    "Scap pulls. Shrug the shoulders down without bending the arms.",
+    "Now on slow negatives. Stop a few reps short of failure, add a row or pulldown.",
+    "First full rep. Stop a few reps short of failure."
+  ];
+  var PRESS_KG = [40, 45];
+  var TYPE_COLOUR = { gym: "#FF5A1F", swim: "#4C9AFF", run: "#3DDC97", hyrox: "#C084FC", core: "#F5C451" };
+  var SESSION_HITS = {
+    Upper: { primary: ["chest", "fdelt", "lats"], secondary: [] },
+    Lower: { primary: ["quads", "glutes", "hams"], secondary: [] },
+    Core: { primary: ["abs", "obliques"], secondary: [] },
+    Run: { primary: ["calves"], secondary: [] },
+    HYROX: { primary: ["quads", "glutes", "abs", "forearms"], secondary: ["hams", "calves", "sdelt", "lats", "hipflex"] }
+  };
+  var MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var MONTHS_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var DAYS_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
   function persist() {
     try {
@@ -684,6 +833,322 @@
       sessions = clone(INITIAL);
       focusFlags = defaultFocus();
     }
+  }
+  function atMidnight(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function shiftDays(d, n) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() + n);
+    return x;
+  }
+  function isoDate(d) {
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+  }
+  function weekdayIndex(d) {
+    return d.getDay() === 0 ? 6 : d.getDay() - 1;
+  }
+  function mondayOnOrBefore(d) {
+    return shiftDays(d, -weekdayIndex(d));
+  }
+  function shortDate(d) {
+    return DAYS[weekdayIndex(d)] + " " + d.getDate() + " " + MONTHS_SHORT[d.getMonth()];
+  }
+  function loadTicks() {
+    try {
+      var raw = localStorage.getItem(TICK_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== "object" || Array.isArray(data)) return;
+      var next = {};
+      Object.keys(data).forEach(function (k) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && data[k] === true) next[k] = true;
+      });
+      ticks = next;
+    } catch (err) {
+      ticks = {};
+    }
+  }
+  function saveTicks() {
+    try {
+      localStorage.setItem(TICK_KEY, JSON.stringify(ticks));
+    } catch (err) { /* private mode or quota: ticks last for this visit only */ }
+  }
+  function tickStreak(today) {
+    var end = ticks[isoDate(today)] ? today : shiftDays(today, -1);
+    if (!ticks[isoDate(end)]) return 0;
+    var n = 0;
+    var d = end;
+    while (ticks[isoDate(d)]) {
+      n++;
+      d = shiftDays(d, -1);
+      if (n > 4000) break;
+    }
+    return n;
+  }
+  function isIso(k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }
+  function todayKeyNow() { return isoDate(atMidnight(new Date())); }
+  function defaultMenu() {
+    return { press: { stage: 1, sessions: [], doneStages: {} }, pressToday: { date: "", done: 0 }, pullup: { current: 2, days: {} }, core: {} };
+  }
+  function loadMenu() {
+    menu = defaultMenu();
+    try {
+      var raw = localStorage.getItem(MENU_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== "object") return;
+      if (data.press && (data.press.stage === 1 || data.press.stage === 2) && Array.isArray(data.press.sessions)) {
+        menu.press.stage = data.press.stage;
+        menu.press.sessions = data.press.sessions.filter(isIso).slice(0, 4);
+        if (data.press.doneStages && Array.isArray(data.press.doneStages["1"])) {
+          menu.press.doneStages["1"] = data.press.doneStages["1"].filter(isIso).slice(0, 4);
+        }
+      }
+      if (data.pressToday && isIso(data.pressToday.date) && typeof data.pressToday.done === "number") {
+        menu.pressToday = { date: data.pressToday.date, done: Math.max(0, Math.min(4, Math.round(data.pressToday.done))) };
+      }
+      if (data.pullup && typeof data.pullup.current === "number" && data.pullup.current >= 0 && data.pullup.current <= 3) {
+        menu.pullup.current = data.pullup.current;
+      }
+      if (data.pullup && data.pullup.days && typeof data.pullup.days === "object") {
+        Object.keys(data.pullup.days).forEach(function (k) {
+          var day = data.pullup.days[k];
+          if (!isIso(k) || !day || typeof day.step !== "number") return;
+          menu.pullup.days[k] = { step: Math.max(-1, Math.min(3, Math.round(day.step))), place: day.place === "machine" ? "machine" : "bar" };
+        });
+      }
+      if (data.core && typeof data.core === "object") {
+        Object.keys(data.core).forEach(function (k) {
+          if (!isIso(k) || !data.core[k] || typeof data.core[k] !== "object") return;
+          var day = {};
+          CORE_NAMES.forEach(function (name) {
+            var n = data.core[k][name];
+            if (typeof n === "number" && n > 0) day[name] = Math.min(CORE_TARGET, Math.round(n));
+          });
+          if (Object.keys(day).length) menu.core[k] = day;
+        });
+      }
+    } catch (err) {
+      menu = defaultMenu();
+    }
+  }
+  function saveMenu() {
+    try { localStorage.setItem(MENU_KEY, JSON.stringify(menu)); }
+    catch (err) { /* private mode or quota: this visit still works */ }
+  }
+  function pressSetsToday() {
+    if (!menu.pressToday || menu.pressToday.date !== todayKeyNow()) return 0;
+    return menu.pressToday.done || 0;
+  }
+  function allPressDates() {
+    var list = menu.press.sessions.slice();
+    var prior = menu.press.doneStages["1"];
+    if (prior) list = list.concat(prior);
+    return list;
+  }
+  function pressCountOn(key) {
+    var n = 0;
+    allPressDates().forEach(function (d) { if (d === key) n++; });
+    return n;
+  }
+  function logsOn(date) {
+    var key = isoDate(date);
+    var pull = menu.pullup.days[key];
+    var coreDay = menu.core[key] || {};
+    var coreNames = CORE_NAMES.filter(function (name) { return coreDay[name] > 0; });
+    return {
+      key: key,
+      plan: WEEK[weekdayIndex(date)],
+      ticked: !!ticks[key],
+      pullStep: pull && pull.step >= 0 ? pull.step : -1,
+      pullPlace: pull && pull.place === "machine" ? "machine" : "bar",
+      coreDay: coreDay,
+      coreNames: coreNames,
+      pressCount: pressCountOn(key),
+      setsToday: key === todayKeyNow() ? pressSetsToday() : 0
+    };
+  }
+  function activityOf(log) {
+    var types = [];
+    function add(id) { if (types.indexOf(id) < 0) types.push(id); }
+    if (log.ticked && (log.plan.short === "Upper" || log.plan.short === "Lower")) add("gym");
+    if (log.pressCount > 0 || log.setsToday > 0 || log.pullStep >= 0) add("gym");
+    if (log.ticked && log.plan.short === "Run") add("run");
+    // Swim is a legend colour only. Do not infer it from "gym + swim" plan text.
+    if (log.ticked && log.plan.short === "HYROX") add("hyrox");
+    if ((log.ticked && log.plan.short === "Core") || log.coreNames.length) add("core");
+    return { types: types, rest: !!(log.ticked && log.plan.short === "Rest") };
+  }
+  function pressLine(log) {
+    if (log.pressCount > 0) {
+      var kg = menu.press.stage === 2 && menu.press.sessions.indexOf(log.key) >= 0 ? 45 : 40;
+      return "Overhead press, " + kg + " kg, 4 sets of 5";
+    }
+    if (log.setsToday > 0) return "Overhead press, " + log.setsToday + " of 4 sets";
+    return "";
+  }
+  function pullLine(log) {
+    if (log.pullStep < 0) return "";
+    var where = log.pullPlace === "machine" ? "assisted machine" : "bar";
+    return PULLUP_STEPS[log.pullStep].label + ", " + where;
+  }
+  function daySummary(date, log) {
+    var act = activityOf(log);
+    var bits = [];
+    if (act.types.indexOf("gym") >= 0) {
+      var gym = [];
+      if (log.ticked && log.plan.short === "Lower") gym.push("Lower gym");
+      if (log.ticked && log.plan.short === "Upper") gym.push("Upper gym");
+      var pLine = pressLine(log);
+      var uLine = pullLine(log);
+      if (pLine) gym.push(pLine);
+      if (uLine) gym.push(uLine);
+      bits.push("Gym: " + gym.join(". "));
+    }
+    if (act.types.indexOf("run") >= 0) bits.push("Run: Easy run, " + (log.plan.mins || 0) + " min");
+    if (act.types.indexOf("hyrox") >= 0) bits.push("HYROX, " + (log.plan.time || "07:00"));
+    if (act.types.indexOf("core") >= 0) {
+      var coreBits = log.coreNames.map(function (name) { return name + " " + log.coreDay[name] + (log.coreDay[name] === 1 ? " set" : " sets"); });
+      bits.push("Core" + (coreBits.length ? ": " + coreBits.join(", ") : ""));
+    }
+    if (!act.types.length && act.rest) bits.push("Rest");
+    if (!bits.length) bits.push(date.getTime() > atMidnight(new Date()).getTime() ? "Upcoming" : "Nothing logged");
+    return shortDate(date) + ". " + bits.join(". ");
+  }
+  function squareBackground(colours) {
+    if (!colours.length) return "transparent";
+    if (colours.length === 1) return colours[0];
+    return "linear-gradient(to bottom, " + colours.map(function (c, i) {
+      var a = Math.round(i * 100 / colours.length);
+      var b = Math.round((i + 1) * 100 / colours.length);
+      return c + " " + a + "%, " + c + " " + b + "%";
+    }).join(", ") + ")";
+  }
+  function loggedDateKeys() {
+    var keys = {};
+    Object.keys(ticks).forEach(function (k) { if (ticks[k]) keys[k] = true; });
+    Object.keys(menu.core).forEach(function (k) { keys[k] = true; });
+    Object.keys(menu.pullup.days).forEach(function (k) {
+      if (menu.pullup.days[k] && menu.pullup.days[k].step >= 0) keys[k] = true;
+    });
+    allPressDates().forEach(function (k) { keys[k] = true; });
+    if (pressSetsToday() > 0) keys[todayKeyNow()] = true;
+    return Object.keys(keys).sort().reverse();
+  }
+  function dateFromKey(key) {
+    var p = key.split("-");
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function cardShell(glyph, title, meta, body) {
+    return '<article class="card"><div class="sess-top"><div class="glyph">' + glyph + '</div><div class="sess-copy"><div class="sess-title">' + esc(title) + '</div><div class="dim" style="font-size:13px">' + esc(meta) + "</div></div></div>" + (body || "") + "</article>";
+  }
+  function cardsFor(key) {
+    var date = dateFromKey(key);
+    var log = logsOn(date);
+    var act = activityOf(log);
+    var gymTime = log.ticked && (log.plan.short === "Upper" || log.plan.short === "Lower") && log.plan.time ? " · " + log.plan.time : "";
+    var meta = shortDate(date) + gymTime;
+    var cards = [];
+    if (act.types.indexOf("gym") >= 0) {
+      // Lower gym lists logged work only. Swim is left out until it is logged on its own.
+      var title = log.ticked && log.plan.short === "Lower" ? "Lower gym" : (log.ticked && log.plan.short === "Upper" ? "Upper gym" : "Gym");
+      var lines = [];
+      var pLine = pressLine(log);
+      var uLine = pullLine(log);
+      if (pLine) lines.push(pLine);
+      if (uLine) lines.push(uLine);
+      var list = lines.length ? '<ul class="act-lines">' + lines.map(function (line) { return "<li>" + esc(line) + "</li>"; }).join("") + "</ul>" : "";
+      cards.push(cardShell(log.plan.short === "Lower" ? "L" : "U", title, meta, list));
+    }
+    if (act.types.indexOf("run") >= 0) {
+      cards.push(cardShell("R", "Easy run", shortDate(date) + (log.plan.time ? " · " + log.plan.time : ""), '<div class="stat-row"><div><div class="num md">' + (log.plan.mins || 0) + '<span class="mins-unit"> min</span></div><div class="dim" style="font-size:12px">duration</div></div></div>'));
+    }
+    if (act.types.indexOf("hyrox") >= 0) {
+      // Whoop: when a wearable is connected, attach strain, calories and heart rate here. Nothing from that feed is shown.
+      cards.push(cardShell("H", "HYROX", shortDate(date) + " · " + (log.plan.time || "07:00"), ""));
+    }
+    if (act.types.indexOf("core") >= 0) {
+      var coreLines = log.coreNames.map(function (name) {
+        return name + " · " + log.coreDay[name] + (log.coreDay[name] === 1 ? " set" : " sets");
+      });
+      var coreList = coreLines.length ? '<ul class="act-lines">' + coreLines.map(function (line) { return "<li>" + esc(line) + "</li>"; }).join("") + "</ul>" : "";
+      cards.push(cardShell("C", "Core", shortDate(date), coreList));
+    }
+    if (act.rest) cards.push(cardShell("–", "Rest", shortDate(date), ""));
+    return cards;
+  }
+  function addHit(model, ids, sets, date, text) {
+    ids.forEach(function (id) {
+      if (!BY_ID[id] || !sets) return;
+      model.sets[id] = (model.sets[id] || 0) + sets;
+      if (!model.last[id] || date.getTime() > model.last[id].getTime()) model.last[id] = date;
+      if (!model.events[id]) model.events[id] = [];
+      model.events[id].push({ date: date, text: text });
+    });
+  }
+  function mapModel(today) {
+    var model = { sets: {}, last: {}, events: {} };
+    var start = shiftDays(today, -6);
+    function inWindow(date) { return date.getTime() >= start.getTime() && date.getTime() <= today.getTime(); }
+    loggedDateKeys().forEach(function (key) {
+      var date = dateFromKey(key);
+      if (!inWindow(date)) return;
+      var log = logsOn(date);
+      if (log.ticked && SESSION_HITS[log.plan.short]) {
+        var hit = SESSION_HITS[log.plan.short];
+        addHit(model, hit.primary, 1, date, log.plan.short + " · 1 set");
+        addHit(model, hit.secondary, 0.5, date, log.plan.short + " · 0.5 set");
+      }
+      log.coreNames.forEach(function (name) {
+        var ex = EX_BY_NAME[name];
+        if (!ex) return;
+        var n = log.coreDay[name];
+        addHit(model, ex.primary, n, date, name + " · " + n + (n === 1 ? " set" : " sets"));
+        addHit(model, ex.secondary, n * 0.5, date, name + " · " + half(n * 0.5) + " set");
+      });
+      if (log.pressCount > 0) {
+        var exPress = EX_BY_NAME["Overhead press"];
+        addHit(model, exPress.primary, 4 * log.pressCount, date, "Overhead press · " + (4 * log.pressCount) + " sets");
+        addHit(model, exPress.secondary, 2 * log.pressCount, date, "Overhead press · " + (2 * log.pressCount) + " sets");
+      }
+      if (log.pullStep >= 0) {
+        var step = PULLUP_STEPS[log.pullStep];
+        addHit(model, step.primary, 1, date, step.label + " · 1 set");
+        addHit(model, step.secondary, 0.5, date, step.label + " · 0.5 set");
+      }
+    });
+    var daysSince = {};
+    MUSCLES.forEach(function (m) {
+      daysSince[m.id] = model.last[m.id] ? Math.round((today.getTime() - model.last[m.id].getTime()) / 86400000) : null;
+    });
+    model.daysSince = daysSince;
+    return model;
+  }
+  function recoveryPercent(daysSince) {
+    if (daysSince === null || daysSince === undefined || daysSince >= 6) return 100;
+    return Math.round((daysSince / 6) * 100);
+  }
+  function setsThisWeek(monday, today) {
+    var total = 0;
+    for (var i = 0; i < 7; i++) {
+      var date = shiftDays(monday, i);
+      if (date.getTime() > today.getTime()) break;
+      var key = isoDate(date);
+      var coreDay = menu.core[key] || {};
+      CORE_NAMES.forEach(function (name) { total += coreDay[name] || 0; });
+      var sessions = pressCountOn(key);
+      if (sessions > 0) total += sessions * 4;
+      else if (key === isoDate(today)) total += pressSetsToday();
+    }
+    return total;
+  }
+  function ensurePullToday() {
+    var key = todayKeyNow();
+    if (!menu.pullup.days[key]) menu.pullup.days[key] = { step: -1, place: "bar" };
+    return menu.pullup.days[key];
   }
   function showToast(msg) {
     toast = msg;
@@ -720,7 +1185,7 @@
           ' stroke-opacity="' + (isSel ? 1 : 0.55) + '"' +
           ' stroke-width="' + (isSel ? 1.4 : 0.6) + '"' +
           (focusFlags[r.id] ? ' stroke-dasharray="2 1.6"' : "") +
-          ' opacity="' + (inFilter(m) ? 1 : 0.15) + '"></path>';
+          ' opacity="1"></path>';
       });
       var decor = v === "front" ? DECOR_F : DECOR_B;
       paths += '<path d="' + decor + '" stroke="' + INK + '" stroke-opacity="0.3" stroke-width="0.5" pointer-events="none"></path>';
@@ -751,9 +1216,11 @@
     var y = window.scrollY;
     var prevSheet = document.querySelector(".sheet");
     var sheetTop = prevSheet ? prevSheet.scrollTop : 0;
-    var stats = computeStats(sessions);
+    var todayDate = atMidnight(new Date());
+    var trained = mapModel(todayDate);
+    var stats = { sets: trained.sets };
     var rec = {};
-    MUSCLES.forEach(function (m) { rec[m.id] = recoveryOf(m.id, sessions, stats); });
+    MUSCLES.forEach(function (m) { rec[m.id] = recoveryPercent(trained.daysSince[m.id]); });
     var nFresh = MUSCLES.filter(function (m) { return rec[m.id] >= 80; }).length;
     var nTired = MUSCLES.filter(function (m) { return rec[m.id] < 40; }).length;
     var nMid = MUSCLES.length - nFresh - nTired;
@@ -761,111 +1228,146 @@
       .sort(function (a, b) { return rec[b.id] - rec[a.id]; })
       .slice(0, 3)
       .map(function (m) { return m.name; });
-    var dates = [];
-    sessions.forEach(function (s) { if (dates.indexOf(s.date) < 0) dates.push(s.date); });
-    var totalSets = sessions.reduce(function (acc, s) {
-      return acc + s.entries.reduce(function (a, e) { return a + e.sets; }, 0);
-    }, 0);
-    var streak = 0;
-    if (dates.length) {
-      for (var d = Math.max.apply(null, dates); dates.indexOf(d) >= 0; d--) streak++;
-    }
+    var weekMonday = mondayOnOrBefore(todayDate);
+    var totalSets = setsThisWeek(weekMonday, todayDate);
+    var todayKey = isoDate(todayDate);
+    var tickedThisWeek = 0;
+    var streak = tickStreak(todayDate);
     var usingExample = sessions.length > 0 && sessions.every(function (s) { return s.example; }) && sessions.length === INITIAL.length;
 
-    var weekHtml = WEEK.map(function (w) {
-      var done = dates.indexOf(w.d) >= 0;
-      var isToday = w.d === TODAY;
-      var active = weekSel === w.d;
-      return '<button type="button" class="day' + (active ? " on" : "") + '" data-action="week" data-day="' + w.d + '" aria-pressed="' + (active ? "true" : "false") + '">' +
-        '<span class="day-letter">' + dayName(w.d).slice(0, 1) + "</span>" +
-        '<span class="day-mark' + (done ? " done" : "") + (!done && isToday ? " today" : "") + '">' + (done ? "✓" : w.d) + "</span>" +
-        '<span class="day-short">' + esc(w.short) + "</span></button>";
+    var weekHtml = WEEK.map(function (w, i) {
+      var date = shiftDays(weekMonday, i);
+      var key = isoDate(date);
+      var future = date.getTime() > todayDate.getTime();
+      var done = !future && !!ticks[key];
+      if (done) tickedThisWeek++;
+      var isToday = key === todayKey;
+      var label = DAYS_FULL[date.getDay()] + " " + date.getDate() + " " + MONTHS_FULL[date.getMonth()] + ", " + w.short;
+      if (future) label += ", upcoming";
+      return '<button type="button" class="day' + (isToday ? " on" : "") + '" data-action="week-tick" data-date="' + key + '"' +
+        ' aria-pressed="' + (done ? "true" : "false") + '"' +
+        (future ? ' aria-disabled="true"' : "") +
+        ' aria-label="' + esc(label) + '">' +
+        '<span class="day-letter" aria-hidden="true">' + DAYS[i].slice(0, 1) + "</span>" +
+        '<span class="day-mark' + (done ? " done" : "") + (!done && isToday ? " today" : "") + '" aria-hidden="true">' + (done ? "✓" : date.getDate()) + "</span>" +
+        '<span class="day-short" aria-hidden="true">' + esc(w.short) + "</span></button>";
     }).join("");
 
-    var weekSessions = sessions.filter(function (s) { return s.date === weekSel; });
-    var weekPlan = WEEK.filter(function (w) { return w.d === weekSel; })[0];
-    var weekLine = weekSessions.length
-      ? weekSessions.map(function (s) { return esc(s.title); }).join(", ")
-      : esc(weekPlan.plan) + (weekSel === TODAY ? " (today)" : "");
+    var todayPlan = WEEK[weekdayIndex(todayDate)];
+    var weekLine = esc(todayPlan.plan) + " (today)";
 
-    var viewBox = view === "both" ? "20 2 360 386" : "20 2 160 386";
-    var svg = '<svg class="body-svg ' + (view === "both" ? "both" : "single") + '" viewBox="' + viewBox + '" role="img" aria-label="' +
-      (view === "both" ? "Front and back body" : view === "back" ? "Back body" : "Front body") + '. Tap a muscle.">';
-    if (view !== "back") svg += figure("front", 0, rec, stats);
-    if (view === "back") svg += figure("back", 0, rec, stats);
-    if (view === "both") svg += figure("back", 200, rec, stats);
+    var svg = '<svg class="body-svg both" viewBox="20 2 360 386" role="img" aria-label="Front and back body. Tap a muscle.">';
+    svg += figure("front", 0, rec, stats);
+    svg += figure("back", 200, rec, stats);
     svg += "</svg>";
 
-    var filters = [
-      { v: "all", label: "All" },
-      { v: "upper", label: "Upper" },
-      { v: "core", label: "Core" },
-      { v: "lower", label: "Lower" }
-    ].map(function (f) {
-      return chip(f.label, filter === f.v, false, "filter", ' data-value="' + f.v + '" aria-pressed="' + (filter === f.v ? "true" : "false") + '"');
-    }).join("") + chip("Focus only", focusOnly, true, "focus-only", ' aria-pressed="' + (focusOnly ? "true" : "false") + '"');
-
-    var chipPool = MUSCLES.filter(function (m) { return filter === "all" || m.group === filter; });
-    var muscleChips = chipPool.map(function (m) {
-      return '<button type="button" class="muscle' + (selected === m.id ? " on" : "") + '" data-action="select" data-id="' + m.id + '" style="opacity:' + (inFilter(m) ? 1 : 0.35) + '">' +
+    var muscleChips = MUSCLES.map(function (m) {
+      return '<button type="button" class="muscle' + (selected === m.id ? " on" : "") + '" data-action="select" data-id="' + m.id + '">' +
         esc(m.name) + '<span class="pct' + (rec[m.id] < 40 ? " tired" : "") + '">' + rec[m.id] + "%</span></button>";
     }).join("");
 
-    function exSets(name) {
-      var n = 0;
-      sessions.forEach(function (s) {
-        s.entries.forEach(function (e) { if (e.ex === name) n += e.sets; });
-      });
-      return n;
-    }
-    var coreNames = ["Plank", "Side plank", "Bicycle crunch", "Mountain climbers", "Hanging knee raise"];
-    var coreHtml = coreNames.map(function (n) {
-      var count = exSets(n);
-      return '<div class="core-cell"><div class="core-n' + (count > 0 ? "" : " dim") + '">' + count + "</div><div class=\"dim\" style=\"font-size:12px;margin-top:4px\">" + esc(n) + "</div></div>";
+    var pressDone = pressSetsToday();
+    var pressSessions = menu.press.sessions;
+    var stageKg = PRESS_KG[menu.press.stage - 1];
+    var stageFull = menu.press.stage === 2 && pressSessions.length === 4;
+    var setButtons = [1, 2, 3, 4].map(function (n) {
+      var on = n <= pressDone;
+      return '<button type="button" class="marker" data-action="press-set" data-set="' + n + '" data-focus="press-set-' + n + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="Set ' + n + ' of today\'s overhead press">' + n + "</button>";
+    }).join("");
+    var sessionButtons = [0, 1, 2, 3].map(function (i) {
+      var done = i < pressSessions.length;
+      var open = i === pressSessions.length && !stageFull;
+      var label = "Session " + (i + 1) + (done ? ", done" : (open ? ", not done" : ", not yet"));
+      return '<button type="button" class="marker" data-action="press-session" data-index="' + i + '" data-focus="press-session-' + i + '" aria-pressed="' + (done ? "true" : "false") + '"' +
+        (!done && !open ? ' aria-disabled="true"' : "") + ' aria-label="' + label + '">' + (done ? "✓" : (i + 1)) + "</button>";
+    }).join("");
+    var canUndo = pressSessions.length > 0 || (menu.press.stage === 2 && menu.press.doneStages["1"] && menu.press.doneStages["1"].length);
+    var pressHtml = '<div class="goal" style="margin-top:16px"><div class="goal-top"><div class="goal-name">Overhead press</div><div class="goal-target">Stage ' + menu.press.stage + " of 2</div></div>" +
+      '<div style="font-size:14px;margin-top:8px">' + stageKg + " kg, 4 sets of 5 reps" + (stageFull ? ". All 4 sessions done" : "") + "</div>" +
+      '<div class="cap goal-kicker">Today\'s sets</div><div class="markers" role="group" aria-label="Today\'s overhead press sets">' + setButtons + "</div>" +
+      '<div class="cap goal-kicker">Sessions</div><div class="markers" role="group" aria-label="Sessions at this stage">' + sessionButtons + "</div>" +
+      '<button type="button" class="text-btn" data-action="press-undo" data-focus="press-undo"' + (canUndo ? "" : ' aria-disabled="true"') + ">Undo last</button></div>";
+
+    var pullToday = menu.pullup.days[todayKey] || { step: -1, place: "bar" };
+    var pullHtml = '<div class="goal"><div class="goal-name">Pull-up progression</div><div class="stages">' + PULLUP_STEPS.map(function (step, i) {
+      var bar = i < menu.pullup.current ? " done" : (i === menu.pullup.current ? " now" : "");
+      var name = (i === menu.pullup.current ? " now" : "") + (pullToday.step === i ? " did" : "");
+      var currentCtl = i === menu.pullup.current
+        ? '<span class="stage-current">Current</span>'
+        : '<button type="button" class="stage-link" data-action="pullup-current" data-step="' + i + '" data-focus="pullup-current-' + i + '">Set as current</button>';
+      return '<div class="stage"><div class="stage-bar' + bar + '"></div><button type="button" class="stage-name' + name + '" data-action="pullup-today" data-step="' + i + '" data-focus="pullup-' + i + '" aria-pressed="' + (pullToday.step === i ? "true" : "false") + '" aria-label="' + esc(step.label + (pullToday.step === i ? ", done today" : "")) + '">' + esc(step.label) + "</button>" + currentCtl + "</div>";
+    }).join("") + "</div>" +
+      '<div class="cap goal-kicker">Where</div><div class="chips" role="group" aria-label="Where you did pull-ups">' +
+      chip("Bar", pullToday.place !== "machine", false, "pullup-place", ' data-place="bar" data-focus="place-bar" aria-pressed="' + (pullToday.place !== "machine" ? "true" : "false") + '"') +
+      chip("Assisted machine", pullToday.place === "machine", false, "pullup-place", ' data-place="machine" data-focus="place-machine" aria-pressed="' + (pullToday.place === "machine" ? "true" : "false") + '"') +
+      '</div><div class="dim" style="font-size:13px;margin-top:8px">' + esc(PULLUP_HINTS[menu.pullup.current]) + "</div></div>";
+
+    var coreHtml = CORE_NAMES.map(function (name) {
+      var todayN = (menu.core[todayKey] && menu.core[todayKey][name]) || 0;
+      var weekN = 0;
+      for (var c = 0; c < 7; c++) {
+        var ck = isoDate(shiftDays(weekMonday, c));
+        weekN += (menu.core[ck] && menu.core[ck][name]) || 0;
+      }
+      return '<div class="core-cell"><button type="button" class="core-tap" data-action="core-tap" data-name="' + esc(name) + '" data-focus="core-' + esc(name) + '" aria-label="' + esc(name + ", " + todayN + " of " + CORE_TARGET + " sets today, " + weekN + " this week") + '">' +
+        '<span class="core-n' + (todayN ? "" : " dim") + '">' + todayN + "/" + CORE_TARGET + "</span>" +
+        '<span class="dim" style="font-size:12px;margin-top:4px;display:block">' + esc(name) + "</span>" +
+        '<span class="core-week">' + weekN + " this week</span></button>" +
+        '<button type="button" class="core-minus" data-action="core-minus" data-name="' + esc(name) + '" aria-label="' + esc("Remove one " + name + " set from today") + '">−</button></div>';
     }).join("");
 
-    var ordered = sessions.slice().sort(function (a, b) { return b.date - a.date || b.id - a.id; });
-    var feed = showAll ? ordered : ordered.slice(0, 3);
-    var feedHtml = feed.map(function (s) {
-      var setsN = s.entries.reduce(function (a, e) { return a + e.sets; }, 0);
-      var ids = [];
-      s.entries.forEach(function (e) {
-        touches(e).primary.forEach(function (id) { if (ids.indexOf(id) < 0 && BY_ID[id]) ids.push(id); });
-      });
-      var focusHit = ids.filter(function (id) { return focusFlags[id]; }).length;
-      var glyph = (TYPE_BY_ID[s.type] || TYPES[4]).glyph;
-      return '<article class="card"><div class="sess-top"><div class="glyph">' + glyph + '</div><div class="sess-copy"><div class="sess-title">' + esc(s.title) + "</div>" +
-        '<div class="dim" style="font-size:13px">' + esc(dayLabel(s.date)) + " · " + esc(s.time) + "</div></div>" +
-        (s.example ? '<span class="example-tag">Example</span>' : "") +
-        '</div><div class="stat-row"><div><div class="num md">' + setsN + '</div><div class="dim" style="font-size:12px">sets</div></div>' +
-        '<div><div class="num md">' + ids.length + '</div><div class="dim" style="font-size:12px">muscles</div></div>' +
-        '<div><div class="num md">' + s.mins + '<span class="mins-unit"> min</span></div><div class="dim" style="font-size:12px">time</div></div></div>' +
-        '<div class="dim" style="font-size:13px">' + ids.slice(0, 5).map(function (id) { return esc(BY_ID[id].name); }).join(" · ") +
-        (focusHit > 0 ? '<span class="acc" style="font-weight:700">  ·  ' + focusHit + " focus</span>" : "") +
-        "</div></article>";
-    }).join("");
+    var shownYear = calMonth < 0 ? todayDate.getFullYear() : calYear;
+    var shownMonth = calMonth < 0 ? todayDate.getMonth() : calMonth;
+    var cursor = new Date(shownYear, shownMonth, 1);
+    var monthCap = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1);
+    if (cursor.getTime() > monthCap.getTime()) cursor = monthCap;
+    var atCurrentMonth = cursor.getFullYear() === monthCap.getFullYear() && cursor.getMonth() === monthCap.getMonth();
+    var calCells = "";
+    for (var pad = 0; pad < weekdayIndex(cursor); pad++) calCells += '<span class="cal-pad"></span>';
+    var daysInMonth = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
+    for (var dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+      var cellDate = new Date(cursor.getFullYear(), cursor.getMonth(), dayNum);
+      var cellLog = logsOn(cellDate);
+      var cellAct = activityOf(cellLog);
+      var colours = cellAct.types.map(function (id) { return TYPE_COLOUR[id]; });
+      var summary = daySummary(cellDate, cellLog);
+      var aria = DAYS_FULL[cellDate.getDay()] + " " + cellDate.getDate() + " " + MONTHS_FULL[cellDate.getMonth()] + ". " + summary.slice(summary.indexOf(". ") + 2);
+      calCells += '<button type="button" class="cal-day' + (isoDate(cellDate) === todayKey ? " is-today" : "") + '" data-action="cal-day" data-date="' + isoDate(cellDate) + '" data-detail="' + esc(summary) + '" aria-label="' + esc(aria) + '" style="background:' + squareBackground(colours) + ";border:" + (colours.length ? "none" : "1px solid #3a3a3f") + '"></button>';
+    }
+    var calendarHtml = '<section class="card" aria-label="Training calendar"><div class="cap">Training calendar</div>' +
+      '<div class="cal-nav"><button type="button" data-action="cal-prev" aria-label="Previous month">‹</button><h2>' + MONTHS_FULL[cursor.getMonth()] + " " + cursor.getFullYear() + "</h2>" +
+      '<button type="button" data-action="cal-next" aria-label="Next month"' + (atCurrentMonth ? ' aria-disabled="true"' : "") + ">›</button></div>" +
+      '<div class="cal-dows">' + DAYS.map(function (d) { return '<div class="cal-dow">' + d.slice(0, 1) + "</div>"; }).join("") + '</div><div class="cal-grid">' + calCells + "</div>" +
+      '<ul class="cal-legend"><li><span class="swatch" style="background:' + TYPE_COLOUR.gym + '"></span>Gym</li>' +
+      '<li><span class="swatch" style="background:' + TYPE_COLOUR.swim + '"></span>Swim</li>' +
+      '<li><span class="swatch" style="background:' + TYPE_COLOUR.run + '"></span>Run</li>' +
+      '<li><span class="swatch" style="background:' + TYPE_COLOUR.hyrox + '"></span>HYROX</li>' +
+      '<li><span class="swatch" style="background:' + TYPE_COLOUR.core + '"></span>Core</li>' +
+      '<li><span class="swatch empty"></span>Rest or nothing</li></ul>' +
+      '<div class="cal-note" role="status" aria-live="polite">Tap a day to see what you logged.</div></section>';
+
+    var activity = [];
+    loggedDateKeys().forEach(function (key) { cardsFor(key).forEach(function (html) { activity.push(html); }); });
+    var feedHtml = (showAll ? activity : activity.slice(0, 3)).join("");
+    if (!feedHtml) feedHtml = '<div class="dim" style="font-size:14px">Nothing logged yet.</div>';
 
     var sheet = "";
     var sel = selected ? BY_ID[selected] : null;
     if (sel) {
-      var selRecent = [];
-      ordered.forEach(function (s) {
-        s.entries.forEach(function (e) {
-          if (hitSets({ entries: [e] }, sel.id) > 0) selRecent.push({ s: s, e: e });
-        });
-      });
-      var lastBits = lastText(stats.last[sel.id]).split(", ");
-      var recentHtml = selRecent.length
-        ? selRecent.slice(0, 4).map(function (x) {
-          return '<div class="recent-row"><span class="recent-day">' + dayName(x.s.date) + "</span><span style=\"flex:1\">" + esc(entryText(x.e)) + "</span></div>";
+      var muscleEvents = (trained.events[sel.id] || []).slice().sort(function (a, b) { return b.date - a.date; });
+      var since = trained.daysSince[sel.id];
+      var sinceLabel = since === null ? "Not in the last 7 days" : (since === 0 ? "today" : since === 1 ? "yesterday" : since + " days ago");
+      var recentHtml = muscleEvents.length
+        ? muscleEvents.slice(0, 4).map(function (ev) {
+          return '<div class="recent-row"><span class="recent-day">' + esc(DAYS[weekdayIndex(ev.date)]) + '</span><span style="flex:1">' + esc(ev.text) + "</span></div>";
         }).join("")
-        : '<div class="dim" style="font-size:14px;padding:10px 0">Nothing logged this week.</div>';
+        : '<div class="dim" style="font-size:14px;padding:10px 0">Nothing logged in the last 7 days.</div>';
       sheet = '<div class="overlay" data-action="close-sheet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" data-action="stop">' +
         '<div class="grab"></div><div class="sheet-head"><div><div class="cap">' + GROUP_NAME[sel.group] + '</div><div class="sheet-title" id="sheet-title">' + esc(sel.name) + "</div></div>" +
         '<button type="button" class="close" data-action="close-sheet" data-autofocus aria-label="Close">×</button></div>' +
-        '<div class="stat-row"><div><div class="num' + (rec[sel.id] < 40 ? " acc" : "") + '">' + rec[sel.id] + '<span class="unit">%</span></div><div class="stat-label">recovered (est.)</div></div>' +
-        '<div><div class="num">' + half(stats.sets[sel.id] || 0) + '</div><div class="stat-label">sets this week</div></div>' +
-        '<div><div class="num tight">' + (stats.last[sel.id] ? dayName(stats.last[sel.id]) : "–") + '</div><div class="stat-label">' + esc(lastBits[1] || "last trained") + "</div></div></div>" +
+        '<div class="stat-row"><div><div class="num' + (rec[sel.id] < 40 ? " acc" : "") + '">' + rec[sel.id] + '<span class="unit">%</span></div><div class="stat-label">recovered</div></div>' +
+        '<div><div class="num">' + half(stats.sets[sel.id] || 0) + '</div><div class="stat-label">sets, last 7 days</div></div>' +
+        '<div><div class="num tight">' + (trained.last[sel.id] ? DAYS[weekdayIndex(trained.last[sel.id])] : "–") + '</div><div class="stat-label">' + esc(sinceLabel) + "</div></div></div>" +
         '<button type="button" class="chip' + (focusFlags[sel.id] ? " on-acc" : "") + ' wide-btn" style="margin-top:0" data-action="toggle-focus" data-id="' + sel.id + '">' +
         (focusFlags[sel.id] ? "★ Focus area (tap to remove)" : "☆ Mark as focus area") + "</button>" +
         (sel.focus ? '<div class="dim mb-14" style="font-size:14px;margin-top:14px">' + esc(sel.focus) + "</div>" : '<div style="height:14px"></div>') +
@@ -922,41 +1424,29 @@
       (resetArmed ? "Tap again to reset" : "Reset to example data") + "</button></div></header>" +
       '<div class="cols"><div class="col">' +
       '<section class="card" aria-label="This week"><div class="cap">This week</div><div class="stat-row">' +
-      '<div><div class="num">' + dates.length + '</div><div class="stat-label">sessions</div></div>' +
+      '<div><div class="num">' + tickedThisWeek + '</div><div class="stat-label">sessions</div></div>' +
       '<div><div class="num">' + totalSets + '</div><div class="stat-label">sets</div></div>' +
       '<div><div class="num acc">' + streak + '</div><div class="stat-label">day streak</div></div></div>' +
-      '<div class="week">' + weekHtml + '</div><div class="week-note"><span class="dim">' + esc(dayLabel(weekSel)) + ": </span>" + weekLine + "</div></section>" +
-      '<section class="card" aria-label="Body map"><div class="map-head"><div class="cap">Body map</div><div class="map-note">' +
-      (usingExample ? "Estimated from example logs" : "Estimated from your logs") + "</div></div>" +
+      '<div class="week" role="group" aria-label="Days this week">' + weekHtml + '</div><div class="week-note"><span class="dim">' + esc(shortDate(todayDate)) + ": </span>" + weekLine + "</div></section>" +
+      '<section class="card" aria-label="Body map"><div class="map-head"><div class="cap">Body map</div><div class="map-note">Based on your last 7 days</div></div>' +
       '<div class="stat-row"><div><div class="num sm">' + nFresh + '</div><div class="stat-label">fresh</div></div>' +
       '<div><div class="num sm">' + nMid + '</div><div class="stat-label">recovering</div></div>' +
       '<div><div class="num sm acc">' + nTired + '</div><div class="stat-label">tired</div></div></div>' +
-      seg([{ v: "front", label: "Front", action: "view" }, { v: "back", label: "Back", action: "view" }, { v: "both", label: "Both", action: "view" }], view) +
-      '<div class="gap-10"></div>' +
       seg([{ v: "recovery", label: "Recovery", action: "mode" }, { v: "volume", label: "Weekly sets", action: "mode" }], mode) +
       svg +
       '<div class="legend"><span>' + (mode === "recovery" ? "Fresh" : "0 sets") + '</span><span class="legend-bar"></span><span>' +
-      (mode === "recovery" ? "Tired" : "Example target") + "</span></div>" +
+      (mode === "recovery" ? "Tired" : "Weekly target") + "</span></div>" +
       '<div class="hint">Dashed outline marks a focus area. Tap a muscle for details.</div>' +
-      '<div class="chips" style="margin-top:16px">' + filters + "</div>" +
       '<div class="chips" style="margin-top:12px">' + muscleChips + "</div>" +
       (freshestFocus.length ? '<div class="fresh-line"><span class="dim">Freshest focus areas: </span>' + freshestFocus.map(esc).join(", ") + "</div>" : "") +
       "</section></div><div class=\"col\">" +
       '<section class="card" aria-label="Focus goals"><div class="cap">Focus goals</div>' +
-      '<div class="goal" style="margin-top:16px"><div class="goal-top"><div class="goal-name">Overhead press</div><div class="goal-target">goal: clean sets at 40 kg</div></div>' +
-      '<div class="goal-now"><span class="num acc">37.5</span><span class="dim">kg × 5, working weight</span></div>' +
-      '<div class="bar"><span style="width:94%"></span></div>' +
-      '<div class="dim" style="font-size:13px;margin-top:8px">Several clean sets just under 40, then 1–1.25 kg jumps.</div></div>' +
-      '<div class="goal"><div class="goal-name">Pull-up progression</div><div class="stages">' +
-      '<div class="stage"><div class="stage-bar done"></div><div class="stage-name">Dead hang</div></div>' +
-      '<div class="stage"><div class="stage-bar done"></div><div class="stage-name">Scap pull</div></div>' +
-      '<div class="stage"><div class="stage-bar now"></div><div class="stage-name now">Negatives</div></div>' +
-      '<div class="stage"><div class="stage-bar"></div><div class="stage-name">First rep</div></div></div>' +
-      '<div class="dim" style="font-size:13px">Now on slow negatives. Stop a few reps short of failure, add a row or pulldown.</div></div>' +
+      pressHtml + pullHtml +
       '<div class="goal"><div class="goal-name" style="margin-bottom:12px">Core sets this week</div><div class="core-grid">' + coreHtml + "</div></div></section>" +
+      calendarHtml +
       '<div><div class="cap feed-kicker">Recent activity</div><div class="feed" style="margin-top:12px">' + feedHtml + "</div>" +
-      (ordered.length > 3
-        ? '<button type="button" class="chip wide-btn" data-action="toggle-feed">' + (showAll ? "Show fewer" : "Show all " + ordered.length) + "</button>"
+      (activity.length > 3
+        ? '<button type="button" class="chip wide-btn" data-action="toggle-feed">' + (showAll ? "Show fewer" : "Show all " + activity.length) + "</button>"
         : "") +
       "</div></div></div>" + sheet + fab;
 
@@ -968,6 +1458,16 @@
       var btn = document.querySelector("[data-autofocus]");
       if (btn) btn.focus();
       pendingFocus = false;
+    }
+    if (focusDate) {
+      var dayBtn = document.querySelector('.week [data-date="' + focusDate + '"]');
+      if (dayBtn) dayBtn.focus();
+      focusDate = "";
+    }
+    if (focusSel) {
+      var focusBtn = document.querySelector('[data-focus="' + focusSel + '"]');
+      if (focusBtn) focusBtn.focus();
+      focusSel = "";
     }
   }
 
@@ -1008,7 +1508,103 @@
     if (!el) return;
     var action = el.getAttribute("data-action");
     if (action === "stop") return;
-    if (action === "week") { weekSel = Number(el.getAttribute("data-day")); resetArmed = false; }
+    if (action === "week-tick") {
+      var tickKey = el.getAttribute("data-date");
+      var tickToday = isoDate(atMidnight(new Date()));
+      if (!tickKey || el.getAttribute("aria-disabled") === "true" || tickKey > tickToday) return;
+      if (ticks[tickKey]) delete ticks[tickKey];
+      else ticks[tickKey] = true;
+      saveTicks();
+      resetArmed = false;
+      focusDate = tickKey;
+    } else if (action === "press-set") {
+      var setN = Number(el.getAttribute("data-set"));
+      var setsNow = pressSetsToday();
+      if (setN !== setsNow + 1 && setN !== setsNow) return;
+      if (!menu.pressToday || menu.pressToday.date !== todayKeyNow()) menu.pressToday = { date: todayKeyNow(), done: 0 };
+      menu.pressToday.done = setN === setsNow ? setN - 1 : setN;
+      saveMenu();
+      focusSel = "press-set-" + setN;
+    } else if (action === "press-session") {
+      if (el.getAttribute("aria-disabled") === "true") return;
+      var sessionIndex = Number(el.getAttribute("data-index"));
+      if (sessionIndex !== menu.press.sessions.length || menu.press.sessions.length >= 4) return;
+      menu.press.sessions.push(todayKeyNow());
+      if (menu.press.sessions.length === 4 && menu.press.stage === 1) {
+        menu.press.doneStages["1"] = menu.press.sessions.slice();
+        menu.press.stage = 2;
+        menu.press.sessions = [];
+      }
+      saveMenu();
+      focusSel = "press-session-" + (menu.press.sessions.length ? menu.press.sessions.length - 1 : 0);
+    } else if (action === "press-undo") {
+      if (el.getAttribute("aria-disabled") === "true") return;
+      if (menu.press.sessions.length) menu.press.sessions.pop();
+      else if (menu.press.stage === 2 && menu.press.doneStages["1"] && menu.press.doneStages["1"].length) {
+        menu.press.stage = 1;
+        menu.press.sessions = menu.press.doneStages["1"].slice();
+        menu.press.sessions.pop();
+        delete menu.press.doneStages["1"];
+      } else return;
+      saveMenu();
+      focusSel = "press-undo";
+    } else if (action === "pullup-today") {
+      if (holdFired) { holdFired = false; return; }
+      var pullStep = Number(el.getAttribute("data-step"));
+      var pullDay = ensurePullToday();
+      pullDay.step = pullDay.step === pullStep ? -1 : pullStep;
+      if (pullDay.step < 0 && pullDay.place !== "machine") delete menu.pullup.days[todayKeyNow()];
+      saveMenu();
+      focusSel = "pullup-" + pullStep;
+    } else if (action === "pullup-current") {
+      menu.pullup.current = Number(el.getAttribute("data-step"));
+      saveMenu();
+      focusSel = "pullup-current-" + menu.pullup.current;
+    } else if (action === "pullup-place") {
+      var placeDay = ensurePullToday();
+      placeDay.place = el.getAttribute("data-place") === "machine" ? "machine" : "bar";
+      if (placeDay.step < 0 && placeDay.place === "bar") delete menu.pullup.days[todayKeyNow()];
+      saveMenu();
+      focusSel = placeDay.place === "machine" ? "place-machine" : "place-bar";
+    } else if (action === "core-tap") {
+      var coreName = el.getAttribute("data-name");
+      var coreKey = todayKeyNow();
+      if (!menu.core[coreKey]) menu.core[coreKey] = {};
+      var coreNow = menu.core[coreKey][coreName] || 0;
+      var coreNext = coreNow >= CORE_TARGET ? coreNow - 1 : coreNow + 1;
+      if (coreNext <= 0) delete menu.core[coreKey][coreName];
+      else menu.core[coreKey][coreName] = coreNext;
+      if (!Object.keys(menu.core[coreKey]).length) delete menu.core[coreKey];
+      saveMenu();
+      focusSel = "core-" + coreName;
+    } else if (action === "core-minus") {
+      var minusName = el.getAttribute("data-name");
+      var minusKey = todayKeyNow();
+      if (!menu.core[minusKey] || !menu.core[minusKey][minusName]) return;
+      menu.core[minusKey][minusName] -= 1;
+      if (menu.core[minusKey][minusName] <= 0) delete menu.core[minusKey][minusName];
+      if (!Object.keys(menu.core[minusKey]).length) delete menu.core[minusKey];
+      saveMenu();
+      focusSel = "core-" + minusName;
+    } else if (action === "cal-prev") {
+      var calNow = atMidnight(new Date());
+      var calY = calMonth < 0 ? calNow.getFullYear() : calYear;
+      var calM = calMonth < 0 ? calNow.getMonth() : calMonth;
+      var calPrev = new Date(calY, calM - 1, 1);
+      calYear = calPrev.getFullYear();
+      calMonth = calPrev.getMonth();
+    } else if (action === "cal-next") {
+      if (el.getAttribute("aria-disabled") === "true") return;
+      var calNow2 = atMidnight(new Date());
+      var calNext = new Date(calYear, calMonth + 1, 1);
+      var calCap = new Date(calNow2.getFullYear(), calNow2.getMonth(), 1);
+      if (calNext.getTime() >= calCap.getTime()) calMonth = -1;
+      else { calYear = calNext.getFullYear(); calMonth = calNext.getMonth(); }
+    } else if (action === "cal-day") {
+      var calNote = document.querySelector(".cal-note");
+      if (calNote) calNote.textContent = el.getAttribute("data-detail") || "";
+      return;
+    }
     else if (action === "view") { view = el.getAttribute("data-value"); resetArmed = false; }
     else if (action === "mode") { mode = el.getAttribute("data-value"); resetArmed = false; }
     else if (action === "filter") { filter = el.getAttribute("data-value"); resetArmed = false; }
@@ -1067,8 +1663,62 @@
     }
   });
 
+  var trainingApp = document.getElementById("app");
+  trainingApp.addEventListener("pointerdown", function (e) {
+    var holdEl = e.target.closest('[data-action="pullup-today"]');
+    if (!holdEl) return;
+    holdFired = false;
+    clearTimeout(holdTimer);
+    var heldStep = holdEl.getAttribute("data-step");
+    holdTimer = setTimeout(function () {
+      holdFired = true;
+      menu.pullup.current = Number(heldStep);
+      saveMenu();
+      focusSel = "pullup-" + heldStep;
+      render();
+    }, 600);
+  });
+  trainingApp.addEventListener("pointerup", function () {
+    clearTimeout(holdTimer);
+    if (holdFired) setTimeout(function () { holdFired = false; }, 0);
+  });
+  trainingApp.addEventListener("pointercancel", function () {
+    clearTimeout(holdTimer);
+    if (holdFired) setTimeout(function () { holdFired = false; }, 0);
+  });
+  trainingApp.addEventListener("contextmenu", function (e) {
+    if (e.target.closest('[data-action="pullup-today"]')) e.preventDefault();
+  });
+  trainingApp.addEventListener("mouseover", function (e) {
+    var dayEl = e.target.closest(".cal-day");
+    if (!dayEl) return;
+    var note = document.querySelector(".cal-note");
+    if (note) note.textContent = dayEl.getAttribute("data-detail") || "";
+  });
+  trainingApp.addEventListener("focusin", function (e) {
+    var dayEl = e.target.closest(".cal-day");
+    if (!dayEl) return;
+    var note = document.querySelector(".cal-note");
+    if (note) note.textContent = dayEl.getAttribute("data-detail") || "";
+  });
+  function scheduleMidnight() {
+    clearTimeout(midnightTimer);
+    var now = new Date();
+    var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    midnightTimer = setTimeout(function () {
+      render();
+      scheduleMidnight();
+    }, Math.max(1000, next.getTime() - now.getTime() + 50));
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) render();
+  });
+
   load();
+  loadTicks();
+  loadMenu();
   render();
+  scheduleMidnight();
 })();
 </script>
 </body>
