@@ -131,6 +131,25 @@
   .stat-row { display: flex; gap: 12px; margin-top: 14px; }
   .stat-row > div { flex: 1; min-width: 0; }
   .stat-label { color: var(--dim); font-size: 13px; margin-top: 4px; }
+  .stat-row.extra { margin-top: 16px; }
+  .stat-row.extra > div:first-child { flex: 1.35; }
+  .num.compact { font-size: 28px; }
+  .num.compact.long { font-size: 20px; letter-spacing: -0.4px; white-space: nowrap; }
+  .lift { margin-top: 12px; }
+  .lift-top { display: flex; gap: 8px; align-items: center; }
+  .lift-top input, .km-field input {
+    min-width: 0;
+    min-height: 48px;
+    background: transparent;
+    border: 1px solid var(--hair2);
+    border-radius: 14px;
+    padding: 0 12px;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .lift-top input { flex: 1; }
+  .km-field { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .km-field input { width: 120px; }
   .week { display: flex; gap: 0; margin-top: 20px; }
   .day {
     flex: 1 1 0;
@@ -842,7 +861,8 @@
   }
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
   function validSession(s) {
-    return s && typeof s.id === "number" && typeof s.date === "number" && typeof s.title === "string" && Array.isArray(s.entries);
+    var dateOk = typeof s.date === "number" || (typeof s.date === "string" && isIso(s.date));
+    return s && typeof s.id === "number" && dateOk && typeof s.title === "string" && Array.isArray(s.entries);
   }
 
   var filter = "all";
@@ -856,10 +876,9 @@
   var logOpen = false;
   var logType = "core";
   var logMuscles = ["abs", "obliques"];
-  var logDay = TODAY;
-  var logSets = 3;
-  var logReps = 0;
-  var logKg = 0;
+  var logDate = "";
+  var logLines = [{ name: "", sets: 3, reps: 0, kg: 0 }];
+  var logKm = 0;
   var toast = "";
   var toastTimer = 0;
   var resetArmed = false;
@@ -1022,6 +1041,78 @@
     return match ? Number(match[1]) : 0;
   }
   function isRaceDay(date) { return isoDate(date) === RACE_DAY; }
+  var EASY_MIN_PER_KM = 6.5;
+  function paceMinPerKm(line) {
+    return /5:50/.test(line || "") ? 5 + 50 / 60 : 5 + 40 / 60;
+  }
+  function plannedKm(line) {
+    var text = String(line || "");
+    if (!text) return 0;
+    if (/\d+(?:\.\d+)?\s*km/i.test(text) && !/\d+\s*min/i.test(text)) return longKm(text);
+    var range = text.match(/(\d+)\s*[–-]\s*(\d+)\s*min/i);
+    if (range) return ((Number(range[1]) + Number(range[2])) / 2) / EASY_MIN_PER_KM;
+    var wrapped = text.match(/(\d+)\s*min\s+with\s+(\d+)\s*[×x]\s*(\d+)\s*min/i);
+    if (wrapped) {
+      var totalMin = Number(wrapped[1]);
+      var workMin = Number(wrapped[2]) * Number(wrapped[3]);
+      return Math.max(0, totalMin - workMin) / EASY_MIN_PER_KM + workMin / paceMinPerKm(text);
+    }
+    var reps = text.match(/(\d+)\s*[×x]\s*(\d+)\s*min/i);
+    var atPace = text.match(/(\d+)\s*min\s+at\s+5:4\d/i);
+    if (reps || atPace) {
+      var work = reps ? Number(reps[1]) * Number(reps[2]) : Number(atPace[1]);
+      return 20 / EASY_MIN_PER_KM + work / paceMinPerKm(text);
+    }
+    var easy = text.match(/(\d+)\s*min/i);
+    if (easy) return Number(easy[1]) / EASY_MIN_PER_KM;
+    return 0;
+  }
+  function round1(n) { return Math.round(n * 10) / 10; }
+  function format1(n) { return round1(n).toFixed(1); }
+  function formatKg(n) {
+    var rounded = round1(n);
+    var body = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+    var bits = body.split(".");
+    bits[0] = bits[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return bits.join(".") + " kg";
+  }
+  function weekPlannedKm(monday) {
+    var total = 0;
+    for (var i = 0; i < 7; i++) {
+      var date = shiftDays(monday, i);
+      total += isRaceDay(date) ? 21.1 : plannedKm(runLine(date));
+    }
+    return round1(total);
+  }
+  function sessionInWeek(s, monday) {
+    if (!s || s.example || typeof s.date !== "string") return false;
+    var start = isoDate(monday);
+    var end = isoDate(shiftDays(monday, 6));
+    return s.date >= start && s.date <= end;
+  }
+  function weekLoggedKm(monday) {
+    var total = 0;
+    var any = false;
+    sessions.forEach(function (s) {
+      if (!sessionInWeek(s, monday) || !(Number(s.km) > 0)) return;
+      total += Number(s.km);
+      any = true;
+    });
+    return any ? round1(total) : null;
+  }
+  function weekLiftedKg(monday) {
+    var total = 0;
+    sessions.forEach(function (s) {
+      if (!sessionInWeek(s, monday)) return;
+      (s.entries || []).forEach(function (e) {
+        var sets = Number(e.sets) || 0;
+        var reps = Number(e.reps) || 0;
+        var kg = Number(e.kg) || 0;
+        if (sets > 0 && reps > 0 && kg > 0) total += sets * reps * kg;
+      });
+    });
+    return total;
+  }
   function isLongFuelDay(date) {
     if (isRaceDay(date)) return true;
     return weekdayIndex(date) === 5 && longKm(runLine(date)) >= 14;
@@ -1474,13 +1565,25 @@
       return '<button type="button" data-action="' + it.action + '" data-value="' + it.v + '" class="' + (value === it.v ? "on" : "") + '" aria-pressed="' + (value === it.v ? "true" : "false") + '">' + it.label + "</button>";
     }).join("") + "</div>";
   }
-  function stepper(label, value, field, min, max) {
+  function stepper(label, value, field, min, max, index) {
     var shown = value === 0 ? "–" : String(value);
+    var idx = index === undefined ? "" : ' data-index="' + index + '"';
     return '<div class="step"><div class="cap" style="margin-bottom:6px">' + label + '</div><div class="step-box">' +
-      '<button type="button" aria-label="Decrease ' + label + '" data-action="step" data-field="' + field + '" data-dir="-1" data-min="' + min + '" data-max="' + max + '">−</button>' +
+      '<button type="button" aria-label="Decrease ' + label + '" data-action="step" data-field="' + field + '" data-dir="-1" data-min="' + min + '" data-max="' + max + '"' + idx + '>−</button>' +
       '<div class="step-val' + (value === 0 ? " dim" : "") + '">' + shown + "</div>" +
-      '<button type="button" aria-label="Increase ' + label + '" data-action="step" data-field="' + field + '" data-dir="1" data-min="' + min + '" data-max="' + max + '">+</button>' +
+      '<button type="button" aria-label="Increase ' + label + '" data-action="step" data-field="' + field + '" data-dir="1" data-min="' + min + '" data-max="' + max + '"' + idx + '>+</button>' +
       "</div></div>";
+  }
+  function liftFields() {
+    return logLines.map(function (row, i) {
+      return '<div class="lift"><div class="lift-top"><input type="text" data-lift-name data-index="' + i + '" value="' + esc(row.name) + '" placeholder="Exercise" aria-label="Exercise" maxlength="40">' +
+        (logLines.length > 1 ? '<button type="button" class="text-btn" data-action="remove-lift" data-index="' + i + '">Remove</button>' : "") +
+        '</div><div class="steppers">' +
+        stepper("Sets", row.sets || 1, "sets", 1, 20, i) +
+        stepper("Reps", row.reps || 0, "reps", 0, 50, i) +
+        stepper("Kg", row.kg || 0, "kg", 0, 300, i) +
+        "</div></div>";
+    }).join("");
   }
 
   function render() {
@@ -1501,6 +1604,10 @@
       .map(function (m) { return m.name; });
     var weekMonday = mondayOnOrBefore(todayDate);
     var totalSets = setsThisWeek(weekMonday, todayDate);
+    var plannedKmWeek = weekPlannedKm(weekMonday);
+    var loggedKmWeek = weekLoggedKm(weekMonday);
+    var kmFigure = loggedKmWeek === null ? format1(plannedKmWeek) : format1(loggedKmWeek) + " of " + format1(plannedKmWeek);
+    var kgFigure = formatKg(weekLiftedKg(weekMonday));
     var todayKey = isoDate(todayDate);
     var tickedThisWeek = 0;
     var streak = tickStreak(todayDate);
@@ -1655,14 +1762,13 @@
       var typeChips = TYPES.map(function (t) {
         return chip(t.label, logType === t.id, false, "log-type", ' data-value="' + t.id + '" aria-pressed="' + (logType === t.id ? "true" : "false") + '"');
       }).join("");
-      var dayChoices = [
-        { d: 28, label: "Today" },
-        { d: 27, label: "Yesterday" },
-        { d: 26, label: "Thu" },
-        { d: 25, label: "Wed" }
-      ];
+      var chosenDate = logDate || todayKey;
+      var dayChoices = [0, 1, 2, 3].map(function (back) {
+        var d = shiftDays(todayDate, -back);
+        return { key: isoDate(d), label: back === 0 ? "Today" : back === 1 ? "Yesterday" : DAYS[weekdayIndex(d)] };
+      });
       var dayChips = dayChoices.map(function (c) {
-        return chip(c.label, logDay === c.d, false, "log-day", ' data-day="' + c.d + '"');
+        return chip(c.label, chosenDate === c.key, false, "log-day", ' data-date="' + c.key + '"');
       }).join("");
       var musclePick = logPool.map(function (m) {
         var on = logMuscles.indexOf(m.id) >= 0;
@@ -1674,13 +1780,12 @@
         '<div class="cap block-cap">Session</div><div class="chips">' + typeChips + "</div>" +
         '<div class="cap block-cap">Day</div><div class="chips">' + dayChips + "</div>" +
         '<div class="cap block-cap">Muscles</div><div class="chips">' + musclePick + "</div>" +
-        '<div class="steppers">' +
-        stepper("Sets", logSets, "sets", 1, 20) +
-        stepper("Reps", logReps, "reps", 0, 50) +
-        stepper("Kg", logKg, "kg", 0, 300) +
-        "</div>" +
-        '<div class="fine" style="text-align:left">Reps and kg are optional. Kg is the weight on the bar.</div>' +
-        '<button type="button" class="save" data-action="save-log"' + (logMuscles.length === 0 ? " disabled" : "") + ">Save to log</button>" +
+        '<div class="cap block-cap">Exercises</div>' + liftFields() +
+        '<button type="button" class="text-btn" data-action="add-lift">Add exercise</button>' +
+        '<div class="fine" style="text-align:left">Reps and kg are optional, per exercise. Leave kg empty for a bodyweight move. Kg is the weight on the bar.</div>' +
+        '<div class="cap block-cap">Run distance</div><label class="km-field">Km<input type="number" inputmode="decimal" min="0" max="60" step="0.1" data-run-km placeholder="optional" aria-label="Run distance in kilometres" value="' + (logKm > 0 ? format1(logKm) : "") + '"></label>' +
+        '<div class="fine" style="text-align:left">Optional. A distance here counts toward this week’s km.</div>' +
+        '<button type="button" class="save" data-action="save-log">Save to log</button>' +
         '<div class="fine">Saved on this device. Reset to example data from the header.</div></div></div>';
     }
 
@@ -1702,6 +1807,8 @@
       '<div><div class="num">' + tickedThisWeek + '</div><div class="stat-label">sessions</div></div>' +
       '<div><div class="num">' + totalSets + '</div><div class="stat-label">sets</div></div>' +
       '<div><div class="num acc">' + streak + '</div><div class="stat-label">day streak</div></div></div>' +
+      '<div class="stat-row extra"><div><div class="num compact' + (loggedKmWeek === null ? "" : " long") + '">' + esc(kmFigure) + '</div><div class="stat-label">km planned</div></div>' +
+      '<div><div class="num compact">' + esc(kgFigure) + '</div><div class="stat-label">kg lifted</div></div></div>' +
       '<div class="week" role="group" aria-label="Days this week">' + weekHtml + '</div><div class="week-note"><span class="dim">' + esc(shortDate(todayDate)) + ": </span>" + weekLine + "</div></section>" +
       todayCard(todayDate) +
       '</div><div class="cols"><div class="col">' +
@@ -1748,39 +1855,73 @@
     }
   }
 
-  function stepValue(field, dir, min, max) {
+  function readLogForm() {
+    document.querySelectorAll("[data-lift-name]").forEach(function (input) {
+      var i = Number(input.getAttribute("data-index"));
+      if (logLines[i]) logLines[i].name = input.value.slice(0, 40);
+    });
+    var kmInput = document.querySelector("[data-run-km]");
+    if (kmInput) {
+      var n = Number(kmInput.value);
+      logKm = isFinite(n) && n > 0 ? round1(Math.min(60, n)) : 0;
+    }
+  }
+  function blankLift(name) {
+    return { name: name || "", sets: 3, reps: 0, kg: 0 };
+  }
+  function stepValue(field, dir, min, max, index) {
     var step = field === "kg" ? 1.25 : 1;
-    var current = field === "sets" ? logSets : field === "reps" ? logReps : logKg;
-    var next = Math.round((current + dir * step) * 100) / 100;
-    next = Math.max(min, Math.min(max, next));
-    if (field === "sets") logSets = next;
-    else if (field === "reps") logReps = next;
-    else logKg = next;
+    var row = index >= 0 ? logLines[index] : null;
+    if (!row || (field !== "sets" && field !== "reps" && field !== "kg")) return;
+    var next = Math.round(((Number(row[field]) || 0) + dir * step) * 100) / 100;
+    row[field] = Math.max(min, Math.min(max, next));
   }
 
   function saveLog() {
-    if (!logMuscles.length) return;
+    readLogForm();
+    var entries = [];
+    logLines.forEach(function (row) {
+      var name = row.name.trim();
+      var sets = Math.max(1, Math.round(Number(row.sets) || 1));
+      var reps = Math.max(0, Math.round(Number(row.reps) || 0));
+      var kg = Math.max(0, Math.round(Number(row.kg) * 100) / 100);
+      if (!name && reps <= 0 && kg <= 0) return;
+      var entry = { ex: name || "Work", sets: sets };
+      if (reps > 0) entry.reps = reps;
+      if (kg > 0) entry.kg = kg;
+      if (logMuscles.length) entry.muscles = logMuscles.slice();
+      entries.push(entry);
+    });
+    if (!entries.length && !(logKm > 0)) {
+      showToast("Add an exercise or a distance.");
+      return;
+    }
+    if (!entries.length) entries = [{ ex: "Run", sets: 1 }];
     var t = TYPE_BY_ID[logType];
     var nextId = sessions.reduce(function (acc, s) { return Math.max(acc, s.id); }, 0) + 1;
-    var entry = { ex: t.label + " work", sets: logSets, muscles: logMuscles.slice() };
-    if (logReps > 0) entry.reps = logReps;
-    if (logKg > 0) entry.kg = logKg;
-    sessions = sessions.concat([{
+    var onlyRun = logKm > 0 && entries.length === 1 && entries[0].ex === "Run";
+    var session = {
       id: nextId,
-      date: logDay,
-      type: logType,
-      title: t.label + " session",
+      date: logDate || todayKeyNow(),
+      type: onlyRun ? "run" : logType,
+      title: onlyRun ? "Run" : t.label + " session",
       time: "now",
       mins: 30,
-      entries: [entry]
-    }]);
+      entries: entries
+    };
+    if (logKm > 0) session.km = logKm;
+    sessions = sessions.concat([session]);
     logOpen = false;
     selected = null;
+    logLines = [blankLift("")];
+    logKm = 0;
+    logDate = "";
     persist();
-    showToast("Logged " + logSets + " sets. Saved on this device.");
+    showToast("Saved on this device.");
   }
 
   document.getElementById("app").addEventListener("click", function (e) {
+    readLogForm();
     var el = e.target.closest("[data-action]");
     if (!el) return;
     var action = el.getAttribute("data-action");
@@ -1903,18 +2044,30 @@
       selected = null;
       pendingFocus = true;
       resetArmed = false;
+      logLines = [blankLift("")];
+      logKm = 0;
+      logDate = todayKeyNow();
+    } else if (action === "add-lift") {
+      if (logLines.length >= 12) return;
+      logLines.push(blankLift(""));
+    } else if (action === "remove-lift") {
+      var removeAt = Number(el.getAttribute("data-index"));
+      logLines.splice(removeAt, 1);
+      if (!logLines.length) logLines = [blankLift("")];
     } else if (action === "log-type") {
       logType = el.getAttribute("data-value");
       logMuscles = TYPE_BY_ID[logType].preset.slice();
     } else if (action === "log-day") {
-      logDay = Number(el.getAttribute("data-day"));
+      var nextDate = el.getAttribute("data-date");
+      if (isIso(nextDate)) logDate = nextDate;
     } else if (action === "log-muscle") {
       var mid = el.getAttribute("data-id");
       logMuscles = logMuscles.indexOf(mid) >= 0
         ? logMuscles.filter(function (x) { return x !== mid; })
         : logMuscles.concat([mid]);
     } else if (action === "step") {
-      stepValue(el.getAttribute("data-field"), Number(el.getAttribute("data-dir")), Number(el.getAttribute("data-min")), Number(el.getAttribute("data-max")));
+      var rawIndex = el.getAttribute("data-index");
+      stepValue(el.getAttribute("data-field"), Number(el.getAttribute("data-dir")), Number(el.getAttribute("data-min")), Number(el.getAttribute("data-max")), rawIndex === null ? -1 : Number(rawIndex));
     } else if (action === "save-log") {
       saveLog();
     } else if (action === "toggle-feed") {
@@ -1923,6 +2076,9 @@
       if (!resetArmed) { resetArmed = true; render(); return; }
       sessions = clone(INITIAL);
       focusFlags = defaultFocus();
+      logLines = [blankLift("")];
+      logKm = 0;
+      logDate = "";
       selected = null;
       logOpen = false;
       resetArmed = false;
